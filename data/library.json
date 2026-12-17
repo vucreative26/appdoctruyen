@@ -1,0 +1,14 @@
+{
+  "libraryTitle": "Tủ Sách Offline",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-17",
+  "books": [
+    {
+      "id": "nhan-gian-troc-quy",
+      "title": "Nhân Gian Tróc Quỷ",
+      "author": "Sưu tầm",
+      "totalChapters": 200,
+      "file": "./data/book.json"
+    }
+  ]
+}

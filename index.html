@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Đọc Truyện">
+  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color">
+  <meta name="description" content="Ứng dụng đọc truyện PWA hoạt động offline 100%, tối ưu cho iPhone và iPad.">
+
+  <title>Đọc Truyện Offline</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./assets/icon-512.png">
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-theme="light">
+  <!-- Thanh công cụ trên cùng -->
+  <header id="top-bar" class="top-bar" role="banner">
+    <div class="top-bar-inner">
+      <button id="btn-top-toc" class="icon-btn" type="button" aria-label="Mở mục lục">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="15" y2="18"></line>
+        </svg>
+      </button>
+
+      <button id="btn-top-library" class="icon-btn" type="button" aria-label="Mở tủ sách">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+      </button>
+
+      <div class="top-title-group">
+        <span id="top-book-title" class="top-book-title">Đang tải...</span>
+        <span id="top-chapter-title" class="top-chapter-title">Vui lòng chờ</span>
+      </div>
+
+      <div id="offline-badge" class="offline-badge is-loading" title="Trạng thái dữ liệu offline">
+        <span class="offline-dot" aria-hidden="true"></span>
+        <span id="offline-badge-text">Đang tải dữ liệu offline...</span>
+      </div>
+    </div>
+    <div class="reading-progress-track" aria-hidden="true">
+      <div id="reading-progress-bar" class="reading-progress-bar"></div>
+    </div>
+  </header>
+
+  <!-- Vùng đọc truyện chính -->
+  <main id="reader-container" class="reader-container" role="main">
+    <div id="reader-tap-zone" class="reader-tap-zone">
+      <article id="chapter-content" class="chapter-content">
+        <div class="loading-skeleton">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      </article>
+
+      <!-- Điều hướng cuối chương -->
+      <div id="chapter-end-nav" class="chapter-end-nav" hidden>
+        <p id="chapter-end-label" class="chapter-end-label"></p>
+        <div class="chapter-end-buttons">
+          <button id="btn-end-prev" class="end-nav-btn" type="button">← Chương trước</button>
+          <button id="btn-end-next" class="end-nav-btn primary" type="button">Chương sau →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Thanh điều hướng đáy màn hình -->
+  <nav id="bottom-bar" class="bottom-bar" aria-label="Điều hướng đọc truyện">
+    <div class="bottom-bar-inner">
+      <button id="btn-prev" class="nav-btn" type="button" aria-label="Chương trước">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Trước</span>
+      </button>
+
+      <button id="btn-toc" class="nav-btn" type="button" aria-label="Mục lục">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Mục lục</span>
+      </button>
+
+      <button id="btn-settings" class="nav-btn" type="button" aria-label="Cài đặt giao diện">
+        <span class="aa-icon" aria-hidden="true">Aa</span>
+        <span>Giao diện</span>
+      </button>
+
+      <button id="btn-next" class="nav-btn" type="button" aria-label="Chương sau">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+        <span>Sau</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Lớp nền mờ cho Drawer / Bottom Sheet -->
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <!-- Màn hình Mục lục (Drawer) -->
+  <aside id="toc-drawer" class="toc-drawer" aria-label="Mục lục truyện" aria-hidden="true">
+    <div class="toc-header">
+      <div class="toc-book-info">
+        <h2 id="toc-book-title" class="toc-book-title">Tên truyện</h2>
+        <p id="toc-book-meta" class="toc-book-meta">Tác giả • 0 chương</p>
+        <p id="toc-offline-status" class="toc-offline-status">Đang tải dữ liệu offline...</p>
+      </div>
+      <button id="btn-close-toc" class="icon-btn" type="button" aria-label="Đóng mục lục">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="toc-actions">
+      <div class="toc-action-row">
+        <button id="btn-resume-reading" class="resume-btn" type="button">
+          Đọc tiếp Chương 1
+        </button>
+        <button id="btn-open-library-from-toc" class="switch-book-btn" type="button">
+          Tủ sách
+        </button>
+      </div>
+      <div class="toc-search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="toc-search" class="toc-search" type="search" placeholder="Tìm số chương hoặc tên chương..." autocomplete="off">
+      </div>
+    </div>
+
+    <ul id="toc-list" class="toc-list" role="list"></ul>
+  </aside>
+
+  <!-- Màn hình Tủ sách (Library Drawer) -->
+  <aside id="library-drawer" class="toc-drawer library-drawer" aria-label="Tủ sách truyện" aria-hidden="true">
+    <div class="toc-header">
+      <div class="toc-book-info">
+        <h2 class="toc-book-title">Tủ Sách Offline</h2>
+        <p id="library-meta" class="toc-book-meta">0 bộ truyện</p>
+      </div>
+      <button id="btn-close-library" class="icon-btn" type="button" aria-label="Đóng tủ sách">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="toc-actions">
+      <button id="btn-sync-library" class="action-btn primary-outline" type="button">
+        Tải toàn bộ truyện offline / Cập nhật
+      </button>
+    </div>
+
+    <ul id="library-list" class="library-list" role="list"></ul>
+  </aside>
+
+  <!-- Bảng Cài đặt đọc (Aa Bottom Sheet) -->
+  <section id="settings-sheet" class="settings-sheet" aria-label="Cài đặt đọc truyện" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <h3>Cài đặt đọc</h3>
+      <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Đóng cài đặt">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- Màu nền -->
+      <div class="setting-group">
+        <span class="setting-label">Màu nền</span>
+        <div class="theme-options" role="radiogroup" aria-label="Chọn màu nền">
+          <button class="theme-btn" type="button" data-theme="light">
+            <span class="theme-swatch swatch-light"></span>
+            <span>Trắng sáng</span>
+          </button>
+          <button class="theme-btn" type="button" data-theme="sepia">
+            <span class="theme-swatch swatch-sepia"></span>
+            <span>Vàng giấy cổ</span>
+          </button>
+          <button class="theme-btn" type="button" data-theme="dark">
+            <span class="theme-swatch swatch-dark"></span>
+            <span>Đen ban đêm</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cỡ chữ -->
+      <div class="setting-group setting-row">
+        <span class="setting-label">Cỡ chữ</span>
+        <div class="stepper">
+          <button id="btn-font-dec" class="stepper-btn" type="button" aria-label="Giảm cỡ chữ">A-</button>
+          <span id="font-size-value" class="stepper-value">19px</span>
+          <button id="btn-font-inc" class="stepper-btn" type="button" aria-label="Tăng cỡ chữ">A+</button>
+        </div>
+      </div>
+
+      <!-- Khoảng cách dòng -->
+      <div class="setting-group setting-row">
+        <span class="setting-label">Giãn dòng</span>
+        <div class="segmented" role="radiogroup" aria-label="Chọn khoảng cách dòng">
+          <button class="seg-btn" type="button" data-line-height="1.5">1.5</button>
+          <button class="seg-btn" type="button" data-line-height="1.7">1.7</button>
+          <button class="seg-btn" type="button" data-line-height="1.9">1.9</button>
+        </div>
+      </div>
+
+      <!-- Font chữ -->
+      <div class="setting-group setting-row">
+        <span class="setting-label">Font chữ</span>
+        <div class="segmented" role="radiogroup" aria-label="Chọn font chữ">
+          <button class="seg-btn font-sans-label" type="button" data-font="sans">Không chân</button>
+          <button class="seg-btn font-serif-label" type="button" data-font="serif">Có chân</button>
+        </div>
+      </div>
+
+      <!-- Dữ liệu & Sao lưu -->
+      <div class="setting-divider"></div>
+      <div class="setting-group">
+        <span class="setting-label">Dữ liệu &amp; Sao lưu tiến độ</span>
+        <div class="data-actions">
+          <button id="btn-check-update" class="action-btn primary-outline" type="button">
+            Kiểm tra cập nhật / Tải lại dữ liệu
+          </button>
+          <div class="backup-row">
+            <button id="btn-export-backup" class="action-btn" type="button">Xuất Backup (.json)</button>
+            <button id="btn-import-backup" class="action-btn" type="button">Nhập Backup (.json)</button>
+            <input id="input-import-backup" type="file" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast thông báo -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./lib/marked.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
