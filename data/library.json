@@ -1,14 +1,20 @@
 {
-  "libraryTitle": "Tủ Sách Offline",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-17",
-  "books": [
-    {
-      "id": "nhan-gian-troc-quy",
-      "title": "Nhân Gian Tróc Quỷ",
-      "author": "Sưu tầm",
-      "totalChapters": 200,
-      "file": "./data/book.json"
-    }
-  ]
+    "libraryTitle":  "Tủ Truyện Offline",
+    "updatedAt":  "2026-12-17",
+    "stories":  [
+                    {
+                        "id":  "nhan-gian-troc-quy",
+                        "title":  "Nhân Gian Tróc Quỷ",
+                        "author":  "Sưu tầm",
+                        "genres":  [
+                                       "Linh Dị",
+                                       "Huyền Huyễn"
+                                   ],
+                        "description":  "Truyền nhân Mao Sơn xuống núi hành tẩu nhân gian, phá giải những vụ quỷ án kỳ bí và bí mật nơi Âm Ty.",
+                        "coverColor":  "#7C2D12",
+                        "totalChapters":  200,
+                        "totalVolumes":  2,
+                        "metaFile":  "./data/Nhân Gian Tróc Quỷ/meta.json"
+                    }
+                ]
 }
