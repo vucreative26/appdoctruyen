@@ -1,0 +1,47 @@
+{
+    "id":  "linh-di-tran-trieu",
+    "title":  "Linh Dị Trần Triều",
+    "author":  "Sưu tầm",
+    "genres":  "Truyện chữ",
+    "description":  "Bộ truyện Linh Dị Trần Triều gồm 6 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
+    "coverColor":  "#7C2D12",
+    "totalChapters":  6,
+    "volumes":  [
+                    {
+                        "id":  1,
+                        "title":  "Danh sách tập",
+                        "chapters":  [
+                                         {
+                                             "id":  1,
+                                             "title":  "TẬP 1: TAM KIẾP KHAI TÂM",
+                                             "file":  "./data/Linh Dị Trần Triều/Tap_001_Tam_Kiep_Khai_Tam.md"
+                                         },
+                                         {
+                                             "id":  2,
+                                             "title":  "TẬP 2: TIẾNG GÕ CỬA LÚC BA GIỜ SÁNG",
+                                             "file":  "./data/Linh Dị Trần Triều/Tap_002_Tieng_Go_Cua_Luc_Ba_Gio.md"
+                                         },
+                                         {
+                                             "id":  3,
+                                             "title":  "TẬP 3: NGƯỜI THẦY GIỮ ẤN TRẦN TRIỀU",
+                                             "file":  "./data/Linh Dị Trần Triều/Tap_003_Nguoi_Thay_Giu_An_Tran_Trieu.md"
+                                         },
+                                         {
+                                             "id":  4,
+                                             "title":  "TẬP 4: ĐÔI MẮT ÂM DƯƠNG",
+                                             "file":  "./data/Linh Dị Trần Triều/Tap_004_Doi_Mat_Am_Duong.md"
+                                         },
+                                         {
+                                             "id":  5,
+                                             "title":  "TẬP 5: THANG MÁY SỐ BỐN BỆNH VIỆN CŨ",
+                                             "file":  "./data/Linh Dị Trần Triều/Tap_005_Thang_May_So_Bon_Benh_Vien_Cu.md"
+                                         },
+                                         {
+                                             "id":  6,
+                                             "title":  "TẬP 6: CON BÚP BÊ BÃI RÁC",
+                                             "file":  "./data/Linh Dị Trần Triều/Tap_006_Con_Bup_Be_Bai_Rac.md"
+                                         }
+                                     ]
+                    }
+                ]
+}

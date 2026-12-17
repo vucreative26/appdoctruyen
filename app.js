@@ -728,7 +728,12 @@
     dom.detailChapterSearch.value = '';
 
     dom.detailGenres.innerHTML = '';
-    (storyInfo.genres || []).forEach((g) => {
+    const genresList = Array.isArray(storyInfo.genres)
+      ? storyInfo.genres
+      : storyInfo.genres
+      ? [storyInfo.genres]
+      : [];
+    genresList.forEach((g) => {
       const span = document.createElement('span');
       span.className = 'genre-pill';
       span.textContent = g;
