@@ -4,9 +4,7 @@
   const STORAGE_KEYS = {
     CURRENT_BOOK_ID: 'story_pwa_currentBookId',
     PROGRESS_BY_BOOK: 'story_pwa_progressByBook',
-    // Legacy single-book keys (tự động di cư sang PROGRESS_BY_BOOK)
     LAST_CHAPTER: 'story_pwa_lastChapterId',
-    SCROLL_POS: 'story_pwa_scrollPosition',
     SCROLL_MAP: 'story_pwa_scrollPositions',
     READ_CHAPTERS: 'story_pwa_readChapters',
     SETTINGS: 'story_pwa_readerSettings'
@@ -16,8 +14,7 @@
     DB_NAME: 'storyReaderDB',
     DB_VERSION: 1,
     STORE_NAME: 'books',
-    LIBRARY_KEY: 'libraryCatalog',
-    LEGACY_BOOK_KEY: 'currentBook'
+    LIBRARY_KEY: 'libraryCatalog'
   };
 
   const DEFAULT_SETTINGS = {
@@ -34,29 +31,70 @@
   };
 
   const state = {
-    library: null, // { libraryTitle, books: [{ id, title, author, totalChapters, file }] }
-    currentBookId: null,
-    book: null, // Active book payload { bookTitle, author, chapters }
-    offlineBookIds: new Set(),
-    progressByBook: {}, // { [bookId]: { lastChapterId, scrollPositions: {}, readChapters: [] } }
+    view: 'dashboard', // 'dashboard' | 'detail' | 'reader'
+    library: null, // { libraryTitle, stories: [...] }
+    metas: {}, // { [storyId]: metaPayload }
+    cachedChapterKeys: new Set(), // Set of 'chap:<storyId>:<chapterId>'
+    progressByBook: {}, // { [storyId]: { lastChapterId, scrollPositions, readChapters } }
+
+    activeStoryId: null,
+    activeVolumeId: null, // null = Tất cả tập, hoặc volume.id
+    flatChapters: [], // [{ id, title, file, volumeId, volumeTitle }]
+
     currentChapterId: 1,
     readChapters: new Set(),
     scrollPositions: {},
     settings: { ...DEFAULT_SETTINGS },
     swRegistration: null,
-    isRestoringScroll: false
+    isRestoringScroll: false,
+    isDownloadingStory: false
   };
 
   const dom = {
     body: document.body,
     metaThemeColor: document.getElementById('meta-theme-color'),
+
+    // Views
+    viewDashboard: document.getElementById('view-dashboard'),
+    viewDetail: document.getElementById('view-detail'),
+    viewReader: document.getElementById('view-reader'),
+
+    // Dashboard
+    dashOfflineBadge: document.getElementById('dash-offline-badge'),
+    dashOfflineText: document.getElementById('dash-offline-text'),
+    btnDashSync: document.getElementById('btn-dash-sync'),
+    btnDashSettings: document.getElementById('btn-dash-settings'),
+    dashSearch: document.getElementById('dash-search'),
+    dashboardGrid: document.getElementById('dashboard-grid'),
+
+    // Detail
+    btnDetailBack: document.getElementById('btn-detail-back'),
+    detailHeaderTitle: document.getElementById('detail-header-title'),
+    btnDetailSettings: document.getElementById('btn-detail-settings'),
+    detailCover: document.getElementById('detail-cover'),
+    detailCoverText: document.getElementById('detail-cover-text'),
+    detailTitle: document.getElementById('detail-title'),
+    detailAuthor: document.getElementById('detail-author'),
+    detailGenres: document.getElementById('detail-genres'),
+    detailStats: document.getElementById('detail-stats'),
+    btnDetailRead: document.getElementById('btn-detail-read'),
+    btnDetailDownload: document.getElementById('btn-detail-download'),
+    detailDownloadBarWrap: document.getElementById('detail-download-bar-wrap'),
+    detailDownloadBar: document.getElementById('detail-download-bar'),
+    detailDownloadText: document.getElementById('detail-download-text'),
+    detailDescription: document.getElementById('detail-description'),
+    detailOfflineCount: document.getElementById('detail-offline-count'),
+    detailVolumes: document.getElementById('detail-volumes'),
+    detailChapterSearch: document.getElementById('detail-chapter-search'),
+    detailChapterList: document.getElementById('detail-chapter-list'),
+
+    // Reader
+    btnReaderBack: document.getElementById('btn-reader-back'),
     topBookTitle: document.getElementById('top-book-title'),
     topChapterTitle: document.getElementById('top-chapter-title'),
     offlineBadge: document.getElementById('offline-badge'),
     offlineBadgeText: document.getElementById('offline-badge-text'),
     progressBar: document.getElementById('reading-progress-bar'),
-
-    readerContainer: document.getElementById('reader-container'),
     readerTapZone: document.getElementById('reader-tap-zone'),
     chapterContent: document.getElementById('chapter-content'),
     chapterEndNav: document.getElementById('chapter-end-nav'),
@@ -64,29 +102,21 @@
     btnEndPrev: document.getElementById('btn-end-prev'),
     btnEndNext: document.getElementById('btn-end-next'),
 
-    btnTopToc: document.getElementById('btn-top-toc'),
-    btnTopLibrary: document.getElementById('btn-top-library'),
     btnPrev: document.getElementById('btn-prev'),
     btnToc: document.getElementById('btn-toc'),
     btnSettings: document.getElementById('btn-settings'),
     btnNext: document.getElementById('btn-next'),
 
+    // Drawers & Sheets
     backdrop: document.getElementById('backdrop'),
     tocDrawer: document.getElementById('toc-drawer'),
     btnCloseToc: document.getElementById('btn-close-toc'),
     tocBookTitle: document.getElementById('toc-book-title'),
     tocBookMeta: document.getElementById('toc-book-meta'),
-    tocOfflineStatus: document.getElementById('toc-offline-status'),
     btnResumeReading: document.getElementById('btn-resume-reading'),
-    btnOpenLibraryFromToc: document.getElementById('btn-open-library-from-toc'),
+    btnTocToDetail: document.getElementById('btn-toc-to-detail'),
     tocSearch: document.getElementById('toc-search'),
     tocList: document.getElementById('toc-list'),
-
-    libraryDrawer: document.getElementById('library-drawer'),
-    btnCloseLibrary: document.getElementById('btn-close-library'),
-    libraryMeta: document.getElementById('library-meta'),
-    btnSyncLibrary: document.getElementById('btn-sync-library'),
-    libraryList: document.getElementById('library-list'),
 
     settingsSheet: document.getElementById('settings-sheet'),
     btnCloseSettings: document.getElementById('btn-close-settings'),
@@ -96,11 +126,11 @@
     fontSizeValue: document.getElementById('font-size-value'),
     lineHeightButtons: document.querySelectorAll('[data-line-height]'),
     fontButtons: document.querySelectorAll('[data-font]'),
-
     btnCheckUpdate: document.getElementById('btn-check-update'),
     btnExportBackup: document.getElementById('btn-export-backup'),
     btnImportBackup: document.getElementById('btn-import-backup'),
     inputImportBackup: document.getElementById('input-import-backup'),
+
     toast: document.getElementById('toast')
   };
 
@@ -109,7 +139,7 @@
   let isScrollTickScheduled = false;
 
   /* ========================================================================
-     IndexedDB Helpers (Lưu trữ tủ sách & toàn bộ truyện offline)
+     IndexedDB Helpers
      ======================================================================== */
   function openDatabase() {
     return new Promise((resolve, reject) => {
@@ -134,9 +164,8 @@
       const db = await openDatabase();
       return await new Promise((resolve, reject) => {
         const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readonly');
-        const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
-        const req = store.get(key);
-        req.onsuccess = () => resolve(req.result || null);
+        const req = tx.objectStore(IDB_CONFIG.STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
         req.onerror = () => reject(req.error);
       });
     } catch {
@@ -149,8 +178,7 @@
       const db = await openDatabase();
       return await new Promise((resolve, reject) => {
         const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
-        const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
-        const req = store.put(value, key);
+        const req = tx.objectStore(IDB_CONFIG.STORE_NAME).put(value, key);
         req.onsuccess = () => resolve(true);
         req.onerror = () => reject(req.error);
       });
@@ -164,8 +192,7 @@
       const db = await openDatabase();
       return await new Promise((resolve, reject) => {
         const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readonly');
-        const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
-        const req = store.getAllKeys();
+        const req = tx.objectStore(IDB_CONFIG.STORE_NAME).getAllKeys();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);
       });
@@ -174,12 +201,16 @@
     }
   }
 
-  function bookStorageKey(bookId) {
-    return `book:${bookId}`;
+  function metaKey(storyId) {
+    return `meta:${storyId}`;
+  }
+
+  function chapterKey(storyId, chapterId) {
+    return `chap:${storyId}:${chapterId}`;
   }
 
   /* ========================================================================
-     UI Feedback & Offline Status
+     UI Helpers & View Switching
      ======================================================================== */
   function showToast(message, duration = 2600) {
     dom.toast.textContent = message;
@@ -190,15 +221,62 @@
     }, duration);
   }
 
-  function setOfflineStatus(mode, text) {
-    dom.offlineBadge.classList.remove('is-loading', 'is-ready', 'is-error');
-    dom.offlineBadge.classList.add(`is-${mode}`);
-    dom.offlineBadgeText.textContent = text;
-    dom.tocOfflineStatus.textContent = text;
+  function setOfflineBadge(mode, text) {
+    [dom.dashOfflineBadge, dom.offlineBadge].forEach((badge) => {
+      if (!badge) return;
+      badge.classList.remove('is-loading', 'is-ready', 'is-error');
+      badge.classList.add(`is-${mode}`);
+    });
+    if (dom.dashOfflineText) dom.dashOfflineText.textContent = text;
+    if (dom.offlineBadgeText) dom.offlineBadgeText.textContent = text;
+  }
+
+  function switchView(nextView) {
+    state.view = nextView;
+    dom.body.setAttribute('data-view', nextView);
+    dom.body.classList.remove('chrome-hidden');
+
+    dom.viewDashboard.hidden = nextView !== 'dashboard';
+    dom.viewDetail.hidden = nextView !== 'detail';
+    dom.viewReader.hidden = nextView !== 'reader';
+
+    closeTocDrawer();
+    closeSettingsSheet();
+
+    if (nextView !== 'reader') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  function getInitials(title) {
+    const words = (title || 'TR').trim().split(/\s+/);
+    if (words.length >= 2) {
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+    return (title || 'TR').slice(0, 2).toUpperCase();
+  }
+
+  function normalizeVietnamese(str) {
+    return (str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+  }
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
   }
 
   /* ========================================================================
-     LocalStorage State Management (Tách riêng tiến độ cho từng bộ truyện)
+     LocalStorage State (Cài đặt + Tiến độ riêng cho từng truyện)
      ======================================================================== */
   function loadPersistedState() {
     try {
@@ -218,14 +296,14 @@
         };
       }
 
-      state.currentBookId = localStorage.getItem(STORAGE_KEYS.CURRENT_BOOK_ID) || null;
+      state.activeStoryId = localStorage.getItem(STORAGE_KEYS.CURRENT_BOOK_ID) || null;
 
       const savedProgressMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS_BY_BOOK) || '{}');
       if (savedProgressMap && typeof savedProgressMap === 'object') {
         state.progressByBook = savedProgressMap;
       }
 
-      // Di cư dữ liệu bản 1 truyện sang cấu trúc nhiều truyện nếu có
+      // Di cư dữ liệu cũ nếu có
       const legacyChapter = Number(localStorage.getItem(STORAGE_KEYS.LAST_CHAPTER));
       const legacyScrollMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.SCROLL_MAP) || '{}');
       const legacyRead = JSON.parse(localStorage.getItem(STORAGE_KEYS.READ_CHAPTERS) || '[]');
@@ -240,12 +318,12 @@
         };
       }
     } catch {
-      // Bỏ qua lỗi parse nếu localStorage bị hỏng
+      // Bỏ qua lỗi parse
     }
   }
 
-  function loadBookProgressIntoState(bookId) {
-    const entry = state.progressByBook[bookId] || {};
+  function loadStoryProgressIntoState(storyId) {
+    const entry = state.progressByBook[storyId] || {};
     state.currentChapterId =
       Number.isInteger(Number(entry.lastChapterId)) && Number(entry.lastChapterId) >= 1
         ? Number(entry.lastChapterId)
@@ -264,26 +342,20 @@
   }
 
   function saveReadingProgress() {
-    if (!state.currentBookId) return;
+    if (!state.activeStoryId || state.view !== 'reader') return;
     const scrollY = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
     state.scrollPositions[String(state.currentChapterId)] = scrollY;
 
-    state.progressByBook[state.currentBookId] = {
+    state.progressByBook[state.activeStoryId] = {
       lastChapterId: state.currentChapterId,
       scrollPositions: state.scrollPositions,
       readChapters: [...state.readChapters]
     };
 
-    localStorage.setItem(STORAGE_KEYS.CURRENT_BOOK_ID, state.currentBookId);
+    localStorage.setItem(STORAGE_KEYS.CURRENT_BOOK_ID, state.activeStoryId);
     localStorage.setItem(STORAGE_KEYS.PROGRESS_BY_BOOK, JSON.stringify(state.progressByBook));
-    // Giữ tương thích ngược
-    localStorage.setItem(STORAGE_KEYS.LAST_CHAPTER, String(state.currentChapterId));
-    localStorage.setItem(STORAGE_KEYS.SCROLL_POS, String(scrollY));
   }
 
-  /* ========================================================================
-     Apply Settings & Theme
-     ======================================================================== */
   function applySettings() {
     const { theme, fontSize, lineHeight, fontFamily } = state.settings;
     dom.body.setAttribute('data-theme', theme);
@@ -305,342 +377,510 @@
     dom.btnFontDec.disabled = fontSize <= 16;
     dom.btnFontInc.disabled = fontSize >= 26;
 
-    dom.themeButtons.forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.theme === theme);
-    });
-
-    dom.lineHeightButtons.forEach((btn) => {
-      btn.classList.toggle('is-active', Number(btn.dataset.lineHeight) === lineHeight);
-    });
-
-    dom.fontButtons.forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.font === fontFamily);
-    });
+    dom.themeButtons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.theme === theme));
+    dom.lineHeightButtons.forEach((btn) =>
+      btn.classList.toggle('is-active', Number(btn.dataset.lineHeight) === lineHeight)
+    );
+    dom.fontButtons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.font === fontFamily));
   }
 
   /* ========================================================================
-     Library & Book Sync (100% Offline-First)
+     Network & Offline Sync (.md + meta.json + library.json)
      ======================================================================== */
   async function fetchJson(url, bypassCache = false) {
-    const targetUrl = bypassCache ? `${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}` : url;
+    const encoded = encodeURI(url);
+    const targetUrl = bypassCache ? `${encoded}${encoded.includes('?') ? '&' : '?'}t=${Date.now()}` : encoded;
     const response = await fetch(targetUrl, { cache: bypassCache ? 'no-store' : 'default' });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   }
 
-  async function refreshOfflineBookSet() {
-    const keys = await idbGetAllKeys();
-    const ids = new Set();
-    for (const k of keys) {
-      if (typeof k === 'string' && k.startsWith('book:')) {
-        ids.add(k.slice(5));
-      }
-    }
-    state.offlineBookIds = ids;
+  async function fetchText(url, bypassCache = false) {
+    const encoded = encodeURI(url);
+    const targetUrl = bypassCache ? `${encoded}${encoded.includes('?') ? '&' : '?'}t=${Date.now()}` : encoded;
+    const response = await fetch(targetUrl, { cache: bypassCache ? 'no-store' : 'default' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.text();
   }
 
-  async function ensureOfflineReady(count, total) {
-    const bookCount = state.library ? state.library.books.length : 1;
-    const offlineCount = state.offlineBookIds.size;
-    const label =
-      bookCount > 1
-        ? `Sẵn sàng offline (${offlineCount}/${bookCount} truyện)`
-        : `Sẵn sàng đọc offline (${count}/${total} chương)`;
-
-    if (!('serviceWorker' in navigator)) {
-      setOfflineStatus('ready', label);
-      return;
+  async function refreshCachedKeys() {
+    const keys = await idbGetAllKeys();
+    const nextSet = new Set();
+    for (const k of keys) {
+      if (typeof k === 'string' && k.startsWith('chap:')) {
+        nextSet.add(k);
+      }
     }
+    state.cachedChapterKeys = nextSet;
+  }
+
+  function getStoryCachedCount(storyId, totalChapters) {
+    let count = 0;
+    const prefix = `chap:${storyId}:`;
+    for (const k of state.cachedChapterKeys) {
+      if (k.startsWith(prefix)) count++;
+    }
+    return Math.min(count, totalChapters || count);
+  }
+
+  function flattenMetaChapters(meta) {
+    const list = [];
+    if (!meta || !Array.isArray(meta.volumes)) return list;
+    for (const vol of meta.volumes) {
+      if (!Array.isArray(vol.chapters)) continue;
+      for (const ch of vol.chapters) {
+        list.push({
+          id: ch.id,
+          title: ch.title,
+          file: ch.file,
+          volumeId: vol.id,
+          volumeTitle: vol.title
+        });
+      }
+    }
+    return list;
+  }
+
+  async function loadStoryMeta(storyMetaInfo, bypassCache = false) {
+    if (!bypassCache && state.metas[storyMetaInfo.id]) {
+      return state.metas[storyMetaInfo.id];
+    }
+    if (!bypassCache) {
+      const cached = await idbGet(metaKey(storyMetaInfo.id));
+      if (cached && Array.isArray(cached.volumes)) {
+        state.metas[storyMetaInfo.id] = cached;
+        return cached;
+      }
+    }
+    const fresh = await fetchJson(storyMetaInfo.metaFile, bypassCache);
+    if (fresh && Array.isArray(fresh.volumes)) {
+      state.metas[storyMetaInfo.id] = fresh;
+      await idbPut(metaKey(storyMetaInfo.id), fresh);
+    }
+    return fresh;
+  }
+
+  async function downloadStoryChaptersOffline(storyId, forceRefresh = false) {
+    if (state.isDownloadingStory) return;
+    const storyInfo = state.library?.stories?.find((s) => s.id === storyId);
+    if (!storyInfo) return;
+
+    state.isDownloadingStory = true;
+    dom.btnDetailDownload.disabled = true;
+    dom.btnDetailDownload.textContent = 'Đang tải...';
+    dom.detailDownloadBarWrap.hidden = false;
 
     try {
-      const readyPromise = navigator.serviceWorker.ready;
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('SW timeout')), 8000)
-      );
-      const reg = await Promise.race([readyPromise, timeoutPromise]);
-      if (reg && reg.active) {
-        setOfflineStatus('ready', label);
-      } else {
-        setOfflineStatus('error', 'Chưa kích hoạt được bộ nhớ offline');
+      const meta = await loadStoryMeta(storyInfo, forceRefresh);
+      const chapters = flattenMetaChapters(meta);
+      const total = chapters.length;
+      const pending = forceRefresh
+        ? chapters
+        : chapters.filter((ch) => !state.cachedChapterKeys.has(chapterKey(storyId, ch.id)));
+
+      let done = total - pending.length;
+      updateDownloadProgressUI(done, total);
+
+      // Tải song song từng nhóm 8 file .md để tốc độ nhanh & không nghẽn Safari
+      const BATCH_SIZE = 8;
+      for (let i = 0; i < pending.length; i += BATCH_SIZE) {
+        const batch = pending.slice(i, i + BATCH_SIZE);
+        await Promise.all(
+          batch.map(async (ch) => {
+            try {
+              const mdText = await fetchText(ch.file, forceRefresh);
+              const key = chapterKey(storyId, ch.id);
+              await idbPut(key, mdText);
+              state.cachedChapterKeys.add(key);
+            } catch {
+              // Bỏ qua nếu 1 file lỗi mạng tạm thời
+            } finally {
+              done++;
+              updateDownloadProgressUI(done, total);
+            }
+          })
+        );
       }
+
+      const cachedNow = getStoryCachedCount(storyId, total);
+      if (state.activeStoryId === storyId && state.view === 'detail') {
+        renderDetailChapterList(dom.detailChapterSearch.value);
+        updateDetailOfflineStatus(storyId, total);
+      }
+      renderDashboard(dom.dashSearch.value);
+      updateGlobalOfflineBadge();
+      showToast(`Đã lưu offline ${cachedNow}/${total} chương`);
     } catch {
-      if (navigator.serviceWorker.controller) {
-        setOfflineStatus('ready', label);
-      } else {
-        setOfflineStatus('error', 'Đang chờ bộ nhớ offline (cần mạng lần đầu)');
-      }
+      showToast('Không thể tải dữ liệu, vui lòng kiểm tra kết nối mạng');
+    } finally {
+      state.isDownloadingStory = false;
+      dom.btnDetailDownload.disabled = false;
+      dom.detailDownloadBarWrap.hidden = true;
     }
   }
 
-  async function syncAllLibraryBooks(bypassCache = false) {
-    if (!state.library || !Array.isArray(state.library.books)) return;
-    const books = state.library.books;
-    let synced = 0;
-
-    for (let i = 0; i < books.length; i++) {
-      const meta = books[i];
-      if (!bypassCache && state.offlineBookIds.has(meta.id)) {
-        synced++;
-        continue;
-      }
-      setOfflineStatus('loading', `Đang tải offline (${i + 1}/${books.length} truyện)...`);
-      try {
-        const data = await fetchJson(meta.file, bypassCache);
-        if (data && Array.isArray(data.chapters)) {
-          await idbPut(bookStorageKey(meta.id), data);
-          state.offlineBookIds.add(meta.id);
-          synced++;
-          if (meta.id === state.currentBookId) {
-            state.book = data;
-            renderBookMetadata();
-            openChapter(state.currentChapterId, { restoreScroll: true });
-          }
-        }
-      } catch {
-        // Nếu đang offline thì giữ bản cũ trong IndexedDB
-      }
-    }
-
-    renderLibraryList();
-    if (state.book) {
-      await ensureOfflineReady(state.book.chapters.length, state.book.totalChapters || state.book.chapters.length);
-    }
-    return synced;
+  function updateDownloadProgressUI(done, total) {
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    dom.detailDownloadBar.style.width = `${pct}%`;
+    dom.detailDownloadText.textContent = `Đang tải file .md offline: ${done}/${total} chương (${pct}%)`;
+    setOfflineBadge('loading', `Đang tải ${done}/${total} chương...`);
   }
 
-  async function initBookData() {
-    setOfflineStatus('loading', 'Đang tải dữ liệu offline...');
-    await refreshOfflineBookSet();
+  async function updateGlobalOfflineBadge() {
+    if (!state.library || !Array.isArray(state.library.stories)) return;
+    let totalAll = 0;
+    let cachedAll = 0;
+    for (const s of state.library.stories) {
+      totalAll += s.totalChapters || 0;
+      cachedAll += getStoryCachedCount(s.id, s.totalChapters || 0);
+    }
 
-    // 1. Đọc danh sách Tủ sách từ IndexedDB trước (để mở app khi offline ngay lập tức)
+    const swActive =
+      !('serviceWorker' in navigator) ||
+      Boolean(navigator.serviceWorker.controller) ||
+      Boolean(state.swRegistration?.active);
+
+    if (swActive && cachedAll > 0 && cachedAll >= totalAll) {
+      setOfflineBadge('ready', `Sẵn sàng offline (${cachedAll}/${totalAll} chương)`);
+    } else if (cachedAll > 0) {
+      setOfflineBadge('ready', `Đã lưu ${cachedAll}/${totalAll} chương`);
+    } else {
+      setOfflineBadge('loading', 'Chưa tải dữ liệu offline');
+    }
+  }
+
+  async function initAppData() {
+    setOfflineBadge('loading', 'Đang kiểm tra dữ liệu...');
+    await refreshCachedKeys();
+
+    // 1. Đọc library.json từ IndexedDB trước để mở offline 0ms
     let catalog = await idbGet(IDB_CONFIG.LIBRARY_KEY);
-    if (!catalog || !Array.isArray(catalog.books) || catalog.books.length === 0) {
+    if (!catalog || !Array.isArray(catalog.stories) || catalog.stories.length === 0) {
       try {
         catalog = await fetchJson('./data/library.json', false);
-        if (catalog && Array.isArray(catalog.books)) {
+        if (catalog && Array.isArray(catalog.stories)) {
           await idbPut(IDB_CONFIG.LIBRARY_KEY, catalog);
         }
       } catch {
-        // Fallback nếu không có library.json
-        const legacyBook = await idbGet(IDB_CONFIG.LEGACY_BOOK_KEY);
-        if (legacyBook && Array.isArray(legacyBook.chapters)) {
-          catalog = {
-            libraryTitle: 'Tủ Sách Offline',
-            books: [
-              {
-                id: 'nhan-gian-troc-quy',
-                title: legacyBook.bookTitle || 'Truyện Offline',
-                author: legacyBook.author || 'Tác giả',
-                totalChapters: legacyBook.chapters.length,
-                file: './data/book.json'
-              }
-            ]
-          };
-          await idbPut(bookStorageKey('nhan-gian-troc-quy'), legacyBook);
-          await idbPut(IDB_CONFIG.LIBRARY_KEY, catalog);
-          state.offlineBookIds.add('nhan-gian-troc-quy');
-        }
-      }
-    }
-
-    if (!catalog || !Array.isArray(catalog.books) || catalog.books.length === 0) {
-      setOfflineStatus('error', 'Không thể tải dữ liệu truyện');
-      dom.chapterContent.innerHTML = `
-        <div class="toc-empty">
-          <p>Không thể tải dữ liệu truyện. Vui lòng kiểm tra kết nối mạng ở lần mở đầu tiên.</p>
-        </div>
-      `;
-      return;
-    }
-
-    state.library = catalog;
-    const validIds = new Set(catalog.books.map((b) => b.id));
-    if (!state.currentBookId || !validIds.has(state.currentBookId)) {
-      state.currentBookId = catalog.books[0].id;
-    }
-
-    await openBook(state.currentBookId, { restoreScroll: true });
-    renderLibraryList();
-
-    // 2. Tự động đồng bộ các truyện còn lại trong tủ sách để đọc offline 100%
-    if (navigator.onLine !== false) {
-      // Kiểm tra ngầm catalog mới nhất nếu có mạng
-      fetchJson('./data/library.json', false)
-        .then(async (freshCatalog) => {
-          if (freshCatalog && Array.isArray(freshCatalog.books)) {
-            state.library = freshCatalog;
-            await idbPut(IDB_CONFIG.LIBRARY_KEY, freshCatalog);
-            await syncAllLibraryBooks(false);
-          }
-        })
-        .catch(() => {});
-    }
-  }
-
-  async function openBook(bookId, options = {}) {
-    if (!state.library) return;
-    const meta = state.library.books.find((b) => b.id === bookId) || state.library.books[0];
-    if (!meta) return;
-
-    state.currentBookId = meta.id;
-    loadBookProgressIntoState(meta.id);
-    localStorage.setItem(STORAGE_KEYS.CURRENT_BOOK_ID, meta.id);
-
-    let bookData = await idbGet(bookStorageKey(meta.id));
-    if (!bookData || !Array.isArray(bookData.chapters) || bookData.chapters.length === 0) {
-      setOfflineStatus('loading', `Đang tải ${meta.title}...`);
-      try {
-        bookData = await fetchJson(meta.file, false);
-        if (bookData && Array.isArray(bookData.chapters)) {
-          await idbPut(bookStorageKey(meta.id), bookData);
-          state.offlineBookIds.add(meta.id);
-        }
-      } catch {
-        setOfflineStatus('error', 'Truyện chưa được tải offline');
-        showToast('Bộ truyện này chưa có trong bộ nhớ offline, cần mạng để tải lần đầu');
+        setOfflineBadge('error', 'Cần mạng cho lần mở đầu tiên');
+        dom.dashboardGrid.innerHTML =
+          '<p class="toc-empty">Không thể tải danh sách truyện. Vui lòng kết nối mạng ở lần mở đầu tiên.</p>';
         return;
       }
     }
 
-    state.book = bookData;
-    renderBookMetadata();
-    openChapter(state.currentChapterId, { restoreScroll: Boolean(options.restoreScroll), smoothTop: false });
-    renderLibraryList();
-    await ensureOfflineReady(bookData.chapters.length, bookData.totalChapters || bookData.chapters.length);
+    state.library = catalog;
+    for (const story of catalog.stories) {
+      const cachedMeta = await idbGet(metaKey(story.id));
+      if (cachedMeta) {
+        state.metas[story.id] = cachedMeta;
+      }
+    }
+
+    renderDashboard();
+    await updateGlobalOfflineBadge();
+
+    // 2. Nếu có mạng: đồng bộ ngầm library + meta + tải sẵn các chương .md chưa có để tắt app vẫn đọc offline được
+    if (navigator.onLine !== false) {
+      syncLibraryInBackground();
+    }
   }
 
-  async function checkAndReloadData(forceAll = false) {
-    dom.btnCheckUpdate.disabled = true;
-    dom.btnSyncLibrary.disabled = true;
-    dom.btnCheckUpdate.textContent = 'Đang kiểm tra cập nhật...';
-    dom.btnSyncLibrary.textContent = 'Đang tải & đồng bộ...';
-    setOfflineStatus('loading', 'Đang cập nhật dữ liệu offline...');
-
+  async function syncLibraryInBackground(forceRefresh = false) {
     try {
-      if (state.swRegistration) {
+      if (forceRefresh && state.swRegistration) {
         await state.swRegistration.update();
       }
-      const freshCatalog = await fetchJson('./data/library.json', true);
-      if (freshCatalog && Array.isArray(freshCatalog.books)) {
+      const freshCatalog = await fetchJson('./data/library.json', forceRefresh);
+      if (freshCatalog && Array.isArray(freshCatalog.stories)) {
         state.library = freshCatalog;
         await idbPut(IDB_CONFIG.LIBRARY_KEY, freshCatalog);
       }
 
-      if (forceAll) {
-        await syncAllLibraryBooks(true);
-        showToast(`Đã đồng bộ offline ${state.offlineBookIds.size} bộ truyện`);
-      } else {
-        const meta = state.library.books.find((b) => b.id === state.currentBookId);
-        if (meta) {
-          const updatedBook = await fetchJson(meta.file, true);
-          if (updatedBook && Array.isArray(updatedBook.chapters)) {
-            state.book = updatedBook;
-            await idbPut(bookStorageKey(meta.id), updatedBook);
-            state.offlineBookIds.add(meta.id);
-            renderBookMetadata();
-            openChapter(state.currentChapterId, { restoreScroll: true });
-            renderLibraryList();
-            showToast(`Đã cập nhật "${meta.title}" (${updatedBook.chapters.length} chương)`);
-          }
+      for (const story of state.library.stories) {
+        await loadStoryMeta(story, forceRefresh);
+        const total = story.totalChapters || 0;
+        const cached = getStoryCachedCount(story.id, total);
+        if (forceRefresh || cached < total) {
+          await downloadStoryChaptersOffline(story.id, forceRefresh);
         }
       }
 
-      if (state.book) {
-        await ensureOfflineReady(state.book.chapters.length, state.book.totalChapters || state.book.chapters.length);
+      renderDashboard(dom.dashSearch.value);
+      await updateGlobalOfflineBadge();
+      if (forceRefresh) {
+        showToast('Đã cập nhật thư viện & dữ liệu offline mới nhất');
       }
     } catch {
-      if (state.book) {
-        await ensureOfflineReady(state.book.chapters.length, state.book.totalChapters || state.book.chapters.length);
-      } else {
-        setOfflineStatus('error', 'Lỗi cập nhật dữ liệu');
-      }
-      showToast('Không thể kết nối máy chủ để cập nhật');
-    } finally {
-      dom.btnCheckUpdate.disabled = false;
-      dom.btnSyncLibrary.disabled = false;
-      dom.btnCheckUpdate.textContent = 'Kiểm tra cập nhật / Tải lại dữ liệu';
-      dom.btnSyncLibrary.textContent = 'Tải toàn bộ truyện offline / Cập nhật';
+      // Đang offline -> giữ nguyên dữ liệu đã lưu trong IndexedDB
+      await updateGlobalOfflineBadge();
     }
   }
 
   /* ========================================================================
-     Render Book, TOC & Library List
+     Màn hình 1: Dashboard
      ======================================================================== */
-  function renderBookMetadata() {
-    if (!state.book) return;
-    const total = state.book.chapters.length;
-    dom.topBookTitle.textContent = state.book.bookTitle || 'Đọc Truyện';
-    dom.tocBookTitle.textContent = state.book.bookTitle || 'Đọc Truyện';
-    dom.tocBookMeta.textContent = `${state.book.author || 'Tác giả'} • ${total} chương`;
-    document.title = state.book.bookTitle || 'Đọc Truyện Offline';
-  }
+  function renderDashboard(query = '') {
+    if (!state.library || !Array.isArray(state.library.stories)) return;
+    const q = normalizeVietnamese(query.trim());
+    const stories = q
+      ? state.library.stories.filter((s) => {
+          return (
+            normalizeVietnamese(s.title).includes(q) ||
+            normalizeVietnamese(s.author).includes(q)
+          );
+        })
+      : state.library.stories;
 
-  function renderLibraryList() {
-    if (!state.library || !Array.isArray(state.library.books)) return;
-    const books = state.library.books;
-    dom.libraryMeta.textContent = `${books.length} bộ truyện • ${state.offlineBookIds.size} đã lưu offline`;
+    if (stories.length === 0) {
+      dom.dashboardGrid.innerHTML = '<p class="toc-empty">Không tìm thấy truyện phù hợp.</p>';
+      return;
+    }
 
     const fragment = document.createDocumentFragment();
-    for (const b of books) {
+    for (const story of stories) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'story-card';
+      card.dataset.storyId = story.id;
+
+      const cover = document.createElement('div');
+      cover.className = 'story-cover';
+      cover.style.backgroundColor = story.coverColor || '#B45309';
+      cover.textContent = getInitials(story.title);
+
+      const body = document.createElement('div');
+      body.className = 'story-card-body';
+
+      const topBlock = document.createElement('div');
+      const titleEl = document.createElement('h2');
+      titleEl.className = 'story-card-title';
+      titleEl.textContent = story.title;
+
+      const authorEl = document.createElement('div');
+      authorEl.className = 'story-card-author';
+      authorEl.textContent = `${story.author || 'Tác giả'} • ${story.totalVolumes || 1} tập • ${story.totalChapters || 0} chương`;
+
+      topBlock.appendChild(titleEl);
+      topBlock.appendChild(authorEl);
+
+      const descEl = document.createElement('p');
+      descEl.className = 'story-card-desc';
+      descEl.textContent = story.description || '';
+
+      const footer = document.createElement('div');
+      footer.className = 'story-card-footer';
+
+      const prog = state.progressByBook[story.id];
+      const progSpan = document.createElement('span');
+      progSpan.className = 'story-card-progress';
+      progSpan.textContent =
+        prog && prog.lastChapterId ? `Đọc tiếp: Chương ${prog.lastChapterId}` : 'Chưa đọc';
+
+      const total = story.totalChapters || 0;
+      const cachedCount = getStoryCachedCount(story.id, total);
+      const offlineSpan = document.createElement('span');
+      if (total > 0 && cachedCount >= total) {
+        offlineSpan.className = 'story-card-offline';
+        offlineSpan.textContent = '✓ Offline 100%';
+      } else if (cachedCount > 0) {
+        offlineSpan.className = 'story-card-offline is-pending';
+        offlineSpan.textContent = `${cachedCount}/${total} chương`;
+      } else {
+        offlineSpan.className = 'story-card-offline is-pending';
+        offlineSpan.textContent = 'Chưa tải';
+      }
+
+      footer.appendChild(progSpan);
+      footer.appendChild(offlineSpan);
+
+      body.appendChild(topBlock);
+      body.appendChild(descEl);
+      body.appendChild(footer);
+
+      card.appendChild(cover);
+      card.appendChild(body);
+      fragment.appendChild(card);
+    }
+
+    dom.dashboardGrid.innerHTML = '';
+    dom.dashboardGrid.appendChild(fragment);
+  }
+
+  /* ========================================================================
+     Màn hình 2: Chi tiết & Giới thiệu truyện + Chọn Tập
+     ======================================================================== */
+  async function openStoryDetail(storyId) {
+    const storyInfo = state.library?.stories?.find((s) => s.id === storyId);
+    if (!storyInfo) return;
+
+    state.activeStoryId = storyId;
+    loadStoryProgressIntoState(storyId);
+    localStorage.setItem(STORAGE_KEYS.CURRENT_BOOK_ID, storyId);
+
+    switchView('detail');
+    dom.detailHeaderTitle.textContent = storyInfo.title;
+    dom.detailTitle.textContent = storyInfo.title;
+    dom.detailAuthor.textContent = `Tác giả: ${storyInfo.author || 'Đang cập nhật'}`;
+    dom.detailCover.style.backgroundColor = storyInfo.coverColor || '#B45309';
+    dom.detailCoverText.textContent = getInitials(storyInfo.title);
+    dom.detailDescription.textContent = storyInfo.description || '';
+    dom.detailChapterSearch.value = '';
+
+    dom.detailGenres.innerHTML = '';
+    (storyInfo.genres || []).forEach((g) => {
+      const span = document.createElement('span');
+      span.className = 'genre-pill';
+      span.textContent = g;
+      dom.detailGenres.appendChild(span);
+    });
+
+    const prog = state.progressByBook[storyId];
+    dom.btnDetailRead.textContent =
+      prog && prog.lastChapterId ? `Đọc tiếp Chương ${prog.lastChapterId}` : 'Đọc từ đầu (Chương 1)';
+
+    try {
+      const meta = await loadStoryMeta(storyInfo, false);
+      state.flatChapters = flattenMetaChapters(meta);
+
+      const volCount = Array.isArray(meta.volumes) ? meta.volumes.length : 1;
+      const chapCount = state.flatChapters.length;
+      dom.detailStats.textContent = `${volCount} tập • ${chapCount} chương`;
+      dom.detailDescription.textContent = meta.description || storyInfo.description || '';
+
+      // Chọn tập chứa chương đang đọc dở (nếu có)
+      const currentChap = state.flatChapters.find((c) => c.id === state.currentChapterId);
+      state.activeVolumeId = currentChap ? currentChap.volumeId : meta.volumes[0]?.id ?? null;
+
+      updateDetailOfflineStatus(storyId, chapCount);
+      renderVolumeTabs(meta.volumes || []);
+      renderDetailChapterList('');
+    } catch {
+      dom.detailChapterList.innerHTML =
+        '<li class="toc-empty">Không thể tải mục lục truyện. Vui lòng kiểm tra kết nối mạng.</li>';
+    }
+  }
+
+  function updateDetailOfflineStatus(storyId, total) {
+    const cached = getStoryCachedCount(storyId, total);
+    dom.detailOfflineCount.textContent = `${cached}/${total} chương đã lưu offline`;
+    if (total > 0 && cached >= total) {
+      dom.btnDetailDownload.textContent = '✓ Đã tải offline';
+    } else {
+      dom.btnDetailDownload.textContent = 'Tải offline trọn bộ';
+    }
+  }
+
+  function renderVolumeTabs(volumes) {
+    dom.detailVolumes.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+
+    const addTab = (id, label) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'volume-tab';
+      if (state.activeVolumeId === id) btn.classList.add('is-active');
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        state.activeVolumeId = id;
+        renderVolumeTabs(volumes);
+        renderDetailChapterList(dom.detailChapterSearch.value);
+      });
+      fragment.appendChild(btn);
+    };
+
+    for (const v of volumes) {
+      addTab(v.id, v.title);
+    }
+    if (volumes.length > 1) {
+      addTab(null, 'Tất cả chương');
+    }
+
+    dom.detailVolumes.appendChild(fragment);
+  }
+
+  function renderDetailChapterList(query = '') {
+    const q = normalizeVietnamese(query.trim());
+    let chapters = state.flatChapters;
+
+    if (state.activeVolumeId !== null && !q) {
+      chapters = chapters.filter((ch) => ch.volumeId === state.activeVolumeId);
+    }
+
+    if (q) {
+      chapters = chapters.filter((ch) => {
+        return normalizeVietnamese(ch.title).includes(q) || String(ch.id).includes(q);
+      });
+    }
+
+    if (chapters.length === 0) {
+      dom.detailChapterList.innerHTML = '<li class="toc-empty">Không tìm thấy chương nào.</li>';
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const ch of chapters) {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'library-card';
-      if (b.id === state.currentBookId) {
-        btn.classList.add('is-active');
+      btn.className = 'toc-item-btn';
+      btn.dataset.chapterId = String(ch.id);
+
+      const isCurrent = ch.id === state.currentChapterId;
+      const isRead = state.readChapters.has(ch.id);
+      if (isCurrent) btn.classList.add('is-current');
+      else if (isRead) btn.classList.add('is-read');
+
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = ch.title;
+
+      const statusSpan = document.createElement('span');
+      statusSpan.className = 'toc-item-status';
+      if (state.cachedChapterKeys.has(chapterKey(state.activeStoryId, ch.id))) {
+        const dot = document.createElement('span');
+        dot.className = 'chapter-offline-dot';
+        dot.title = 'Đã lưu offline';
+        statusSpan.appendChild(dot);
       }
-      btn.dataset.bookId = b.id;
+      const label = document.createElement('span');
+      label.textContent = isCurrent ? 'Đang đọc' : isRead ? '✓' : '';
+      statusSpan.appendChild(label);
 
-      const titleDiv = document.createElement('div');
-      titleDiv.className = 'library-card-title';
-      titleDiv.textContent = b.title;
-
-      const metaDiv = document.createElement('div');
-      metaDiv.className = 'library-card-meta';
-      metaDiv.textContent = `${b.author || 'Tác giả'} • ${b.totalChapters || '?'} chương`;
-
-      const footerDiv = document.createElement('div');
-      footerDiv.className = 'library-card-footer';
-
-      const progressSpan = document.createElement('span');
-      progressSpan.className = 'library-card-progress';
-      const prog = state.progressByBook[b.id];
-      progressSpan.textContent =
-        prog && prog.lastChapterId ? `Đang đọc: Chương ${prog.lastChapterId}` : 'Chưa đọc';
-
-      const offlineSpan = document.createElement('span');
-      const isCached = state.offlineBookIds.has(b.id);
-      offlineSpan.className = isCached ? 'library-card-offline' : 'library-card-offline is-pending';
-      offlineSpan.textContent = isCached ? '✓ Đã lưu offline' : 'Chưa tải';
-
-      footerDiv.appendChild(progressSpan);
-      footerDiv.appendChild(offlineSpan);
-
-      btn.appendChild(titleDiv);
-      btn.appendChild(metaDiv);
-      btn.appendChild(footerDiv);
+      btn.appendChild(titleSpan);
+      btn.appendChild(statusSpan);
       li.appendChild(btn);
       fragment.appendChild(li);
     }
 
-    dom.libraryList.innerHTML = '';
-    dom.libraryList.appendChild(fragment);
+    dom.detailChapterList.innerHTML = '';
+    dom.detailChapterList.appendChild(fragment);
   }
 
-  function getChapterIndexById(chapterId) {
-    if (!state.book || !state.book.chapters.length) return -1;
-    const idx = state.book.chapters.findIndex((ch) => ch.id === chapterId);
-    return idx >= 0 ? idx : 0;
+  /* ========================================================================
+     Màn hình 3: Trình đọc Markdown (.md)
+     ======================================================================== */
+  async function startReadingChapter(chapterId, options = {}) {
+    const meta = state.metas[state.activeStoryId];
+    if (!meta) return;
+    if (!state.flatChapters.length) {
+      state.flatChapters = flattenMetaChapters(meta);
+    }
+
+    switchView('reader');
+    dom.topBookTitle.textContent = meta.title;
+    dom.tocBookTitle.textContent = meta.title;
+    dom.tocBookMeta.textContent = `${meta.author || 'Tác giả'} • ${state.flatChapters.length} chương`;
+
+    await openChapter(chapterId, options);
   }
 
-  function openChapter(chapterId, options = {}) {
-    if (!state.book || !state.book.chapters.length) return;
+  async function openChapter(chapterId, options = {}) {
+    if (!state.flatChapters.length) return;
     const { restoreScroll = false, smoothTop = false } = options;
 
-    const index = getChapterIndexById(chapterId);
-    const chapter = state.book.chapters[index];
+    let index = state.flatChapters.findIndex((ch) => ch.id === chapterId);
+    if (index < 0) index = 0;
+    const chapter = state.flatChapters[index];
     if (!chapter) return;
 
     state.currentChapterId = chapter.id;
@@ -649,24 +889,52 @@
     dom.topChapterTitle.textContent = chapter.title;
     dom.btnResumeReading.textContent = `Đọc tiếp Chương ${chapter.id}`;
 
+    // 1. Đọc từ IndexedDB trước (0ms, chạy offline 100%)
+    const key = chapterKey(state.activeStoryId, chapter.id);
+    let markdown = await idbGet(key);
+
+    if (typeof markdown !== 'string') {
+      dom.chapterContent.innerHTML = `
+        <div class="loading-skeleton">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      `;
+      try {
+        markdown = await fetchText(chapter.file, false);
+        await idbPut(key, markdown);
+        state.cachedChapterKeys.add(key);
+        updateGlobalOfflineBadge();
+      } catch {
+        dom.chapterContent.innerHTML = `
+          <div class="toc-empty">
+            <p>Chương này chưa được tải về máy. Vui lòng kết nối mạng hoặc bấm "Tải offline trọn bộ" ở trang giới thiệu truyện.</p>
+          </div>
+        `;
+        return;
+      }
+    }
+
     const renderedHtml =
       typeof window.marked !== 'undefined' && typeof window.marked.parse === 'function'
-        ? window.marked.parse(chapter.content || '')
-        : `<p>${escapeHtml(chapter.content || '')}</p>`;
+        ? window.marked.parse(markdown)
+        : `<p>${escapeHtml(markdown)}</p>`;
 
     dom.chapterContent.innerHTML = renderedHtml;
 
     const hasPrev = index > 0;
-    const hasNext = index < state.book.chapters.length - 1;
+    const hasNext = index < state.flatChapters.length - 1;
     dom.btnPrev.disabled = !hasPrev;
     dom.btnNext.disabled = !hasNext;
     dom.btnEndPrev.disabled = !hasPrev;
     dom.btnEndNext.disabled = !hasNext;
 
-    dom.chapterEndLabel.textContent = `Kết thúc ${chapter.title} (${index + 1}/${state.book.chapters.length})`;
+    dom.chapterEndLabel.textContent = `Kết thúc ${chapter.title} (${index + 1}/${state.flatChapters.length})`;
     dom.chapterEndNav.hidden = false;
 
-    renderTocList(dom.tocSearch.value);
+    renderReaderTocList(dom.tocSearch.value);
 
     if (restoreScroll) {
       const savedY = Number(state.scrollPositions[String(chapter.id)] ?? 0);
@@ -685,48 +953,34 @@
     }
 
     saveReadingProgress();
-    renderLibraryList();
   }
 
   function goToAdjacentChapter(delta) {
-    if (!state.book || !state.book.chapters.length) return;
-    const currentIndex = getChapterIndexById(state.currentChapterId);
+    if (state.view !== 'reader' || !state.flatChapters.length) return;
+    const currentIndex = state.flatChapters.findIndex((ch) => ch.id === state.currentChapterId);
     const targetIndex = currentIndex + delta;
-    if (targetIndex < 0 || targetIndex >= state.book.chapters.length) {
+    if (targetIndex < 0 || targetIndex >= state.flatChapters.length) {
       showToast(delta < 0 ? 'Đây là chương đầu tiên' : 'Đây là chương cuối cùng');
       return;
     }
-    openChapter(state.book.chapters[targetIndex].id, { restoreScroll: false, smoothTop: true });
+    openChapter(state.flatChapters[targetIndex].id, { restoreScroll: false, smoothTop: true });
   }
 
-  function normalizeVietnamese(str) {
-    return (str || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd');
-  }
-
-  function renderTocList(query = '') {
-    if (!state.book) return;
+  function renderReaderTocList(query = '') {
     const q = normalizeVietnamese(query.trim());
-    const chapters = state.book.chapters;
+    const chapters = q
+      ? state.flatChapters.filter(
+          (ch) => normalizeVietnamese(ch.title).includes(q) || String(ch.id).includes(q)
+        )
+      : state.flatChapters;
 
-    const filtered = q
-      ? chapters.filter((ch) => {
-          const titleNorm = normalizeVietnamese(ch.title);
-          const idStr = String(ch.id);
-          return titleNorm.includes(q) || idStr.includes(q);
-        })
-      : chapters;
-
-    if (filtered.length === 0) {
+    if (chapters.length === 0) {
       dom.tocList.innerHTML = '<li class="toc-empty">Không tìm thấy chương phù hợp.</li>';
       return;
     }
 
     const fragment = document.createDocumentFragment();
-    for (const ch of filtered) {
+    for (const ch of chapters) {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -743,11 +997,7 @@
 
       const statusSpan = document.createElement('span');
       statusSpan.className = 'toc-item-status';
-      if (isCurrent) {
-        statusSpan.textContent = 'Đang đọc';
-      } else if (isRead) {
-        statusSpan.textContent = '✓';
-      }
+      statusSpan.textContent = isCurrent ? 'Đang đọc' : isRead ? '✓' : '';
 
       btn.appendChild(titleSpan);
       btn.appendChild(statusSpan);
@@ -760,10 +1010,9 @@
   }
 
   /* ========================================================================
-     Drawers, Bottom Sheet & Focus Reading Mode
+     Drawers, Bottom Sheet & Scroll/Swipe
      ======================================================================== */
   function openTocDrawer() {
-    closeLibraryDrawer();
     closeSettingsSheet();
     dom.backdrop.hidden = false;
     requestAnimationFrame(() => {
@@ -783,27 +1032,8 @@
     hideBackdropIfIdle();
   }
 
-  function openLibraryDrawer() {
-    closeTocDrawer();
-    closeSettingsSheet();
-    renderLibraryList();
-    dom.backdrop.hidden = false;
-    requestAnimationFrame(() => {
-      dom.backdrop.classList.add('is-open');
-      dom.libraryDrawer.classList.add('is-open');
-      dom.libraryDrawer.setAttribute('aria-hidden', 'false');
-    });
-  }
-
-  function closeLibraryDrawer() {
-    dom.libraryDrawer.classList.remove('is-open');
-    dom.libraryDrawer.setAttribute('aria-hidden', 'true');
-    hideBackdropIfIdle();
-  }
-
   function openSettingsSheet() {
     closeTocDrawer();
-    closeLibraryDrawer();
     dom.backdrop.hidden = false;
     requestAnimationFrame(() => {
       dom.backdrop.classList.add('is-open');
@@ -819,31 +1049,18 @@
   }
 
   function hideBackdropIfIdle() {
-    const tocOpen = dom.tocDrawer.classList.contains('is-open');
-    const libOpen = dom.libraryDrawer.classList.contains('is-open');
-    const sheetOpen = dom.settingsSheet.classList.contains('is-open');
-    if (!tocOpen && !libOpen && !sheetOpen) {
+    if (!dom.tocDrawer.classList.contains('is-open') && !dom.settingsSheet.classList.contains('is-open')) {
       dom.backdrop.classList.remove('is-open');
       setTimeout(() => {
-        if (
-          !dom.tocDrawer.classList.contains('is-open') &&
-          !dom.libraryDrawer.classList.contains('is-open') &&
-          !dom.settingsSheet.classList.contains('is-open')
-        ) {
+        if (!dom.tocDrawer.classList.contains('is-open') && !dom.settingsSheet.classList.contains('is-open')) {
           dom.backdrop.hidden = true;
         }
       }, 260);
     }
   }
 
-  function toggleChrome() {
-    dom.body.classList.toggle('chrome-hidden');
-  }
-
-  /* ========================================================================
-     Scroll Tracking & Swipe Gesture
-     ======================================================================== */
   function updateReadingProgressBar() {
+    if (state.view !== 'reader') return;
     const doc = document.documentElement;
     const maxScroll = doc.scrollHeight - window.innerHeight;
     if (maxScroll <= 0) {
@@ -855,6 +1072,7 @@
   }
 
   function onScroll() {
+    if (state.view !== 'reader') return;
     if (!isScrollTickScheduled) {
       isScrollTickScheduled = true;
       requestAnimationFrame(() => {
@@ -862,7 +1080,6 @@
         isScrollTickScheduled = false;
       });
     }
-
     if (state.isRestoringScroll) return;
     clearTimeout(scrollSaveTimer);
     scrollSaveTimer = setTimeout(() => {
@@ -880,8 +1097,7 @@
       'touchstart',
       (e) => {
         if (e.touches.length !== 1) return;
-        const target = e.target;
-        if (target && target.closest('pre, code, a, button')) return;
+        if (e.target && e.target.closest('pre, code, a, button')) return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         startTime = Date.now();
@@ -895,17 +1111,11 @@
       (e) => {
         if (!isTracking || e.changedTouches.length !== 1) return;
         isTracking = false;
-
         const dx = e.changedTouches[0].clientX - startX;
         const dy = e.changedTouches[0].clientY - startY;
         const elapsed = Date.now() - startTime;
-
         if (elapsed < 450 && Math.abs(dx) > 75 && Math.abs(dy) < 55) {
-          if (dx < 0) {
-            goToAdjacentChapter(1);
-          } else {
-            goToAdjacentChapter(-1);
-          }
+          goToAdjacentChapter(dx < 0 ? 1 : -1);
         }
       },
       { passive: true }
@@ -919,11 +1129,10 @@
     saveReadingProgress();
     const payload = {
       exportedAt: new Date().toISOString(),
-      currentBookId: state.currentBookId,
+      currentBookId: state.activeStoryId,
       progressByBook: state.progressByBook,
       readerSettings: state.settings
     };
-
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -939,12 +1148,10 @@
   function importBackupFile(file) {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = async () => {
+    reader.onload = () => {
       try {
         const data = JSON.parse(String(reader.result || '{}'));
-        if (typeof data !== 'object' || data === null) {
-          throw new Error('File không hợp lệ');
-        }
+        if (typeof data !== 'object' || data === null) throw new Error('Invalid');
 
         if (data.readerSettings) {
           state.settings = {
@@ -965,19 +1172,20 @@
 
         if (data.progressByBook && typeof data.progressByBook === 'object') {
           state.progressByBook = data.progressByBook;
-          const targetBookId = data.currentBookId || state.currentBookId;
-          await openBook(targetBookId, { restoreScroll: true });
-        } else {
-          // Tương thích file backup bản 1 truyện cũ
-          const targetId = state.currentBookId || 'nhan-gian-troc-quy';
+        } else if (data.lastChapterId) {
+          const targetId = state.activeStoryId || 'nhan-gian-troc-quy';
           state.progressByBook[targetId] = {
             lastChapterId: Number(data.lastChapterId) || 1,
             scrollPositions: data.scrollPositions || {},
             readChapters: Array.isArray(data.readChapters) ? data.readChapters : []
           };
-          await openBook(targetId, { restoreScroll: true });
         }
 
+        localStorage.setItem(STORAGE_KEYS.PROGRESS_BY_BOOK, JSON.stringify(state.progressByBook));
+        renderDashboard(dom.dashSearch.value);
+        if (state.view === 'detail' && state.activeStoryId) {
+          openStoryDetail(state.activeStoryId);
+        }
         showToast('Đã khôi phục tiến độ đọc thành công');
       } catch {
         showToast('File backup không hợp lệ');
@@ -987,83 +1195,67 @@
   }
 
   /* ========================================================================
-     Service Worker Registration
+     Service Worker & Events
      ======================================================================== */
   async function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     try {
       const reg = await navigator.serviceWorker.register('./sw.js');
       state.swRegistration = reg;
-
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        if (!newWorker) return;
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            showToast('Có phiên bản mới, đang tự động áp dụng...');
-          }
-        });
-      });
     } catch {
-      // Không làm gián đoạn trải nghiệm nếu SW bị chặn
+      // Ignore if blocked
     }
   }
 
-  /* ========================================================================
-     Event Listeners & Utilities
-     ======================================================================== */
-  function clamp(val, min, max) {
-    return Math.min(max, Math.max(min, val));
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
   function bindEvents() {
-    dom.btnTopToc.addEventListener('click', openTocDrawer);
+    // Dashboard events
+    dom.dashSearch.addEventListener('input', (e) => renderDashboard(e.target.value));
+    dom.btnDashSync.addEventListener('click', () => syncLibraryInBackground(true));
+    dom.btnDashSettings.addEventListener('click', openSettingsSheet);
+    dom.dashboardGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.story-card');
+      if (!card) return;
+      openStoryDetail(card.dataset.storyId);
+    });
+
+    // Detail events
+    dom.btnDetailBack.addEventListener('click', () => {
+      renderDashboard(dom.dashSearch.value);
+      switchView('dashboard');
+    });
+    dom.btnDetailSettings.addEventListener('click', openSettingsSheet);
+    dom.btnDetailRead.addEventListener('click', () => {
+      startReadingChapter(state.currentChapterId, { restoreScroll: true });
+    });
+    dom.btnDetailDownload.addEventListener('click', () => {
+      if (state.activeStoryId) {
+        downloadStoryChaptersOffline(state.activeStoryId, false);
+      }
+    });
+    dom.detailChapterSearch.addEventListener('input', (e) => renderDetailChapterList(e.target.value));
+    dom.detailChapterList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.toc-item-btn');
+      if (!btn) return;
+      const chapterId = Number(btn.dataset.chapterId);
+      startReadingChapter(chapterId, { restoreScroll: false, smoothTop: false });
+    });
+
+    // Reader events
+    dom.btnReaderBack.addEventListener('click', () => {
+      saveReadingProgress();
+      openStoryDetail(state.activeStoryId);
+    });
     dom.btnToc.addEventListener('click', openTocDrawer);
     dom.btnCloseToc.addEventListener('click', closeTocDrawer);
-
-    dom.btnTopLibrary.addEventListener('click', openLibraryDrawer);
-    dom.btnOpenLibraryFromToc.addEventListener('click', openLibraryDrawer);
-    dom.btnCloseLibrary.addEventListener('click', closeLibraryDrawer);
-    dom.btnSyncLibrary.addEventListener('click', () => checkAndReloadData(true));
-
-    dom.libraryList.addEventListener('click', async (e) => {
-      const card = e.target.closest('.library-card');
-      if (!card) return;
-      const bookId = card.dataset.bookId;
-      closeLibraryDrawer();
-      await openBook(bookId, { restoreScroll: true });
+    dom.btnTocToDetail.addEventListener('click', () => {
+      saveReadingProgress();
+      openStoryDetail(state.activeStoryId);
     });
-
-    dom.btnSettings.addEventListener('click', openSettingsSheet);
-    dom.btnCloseSettings.addEventListener('click', closeSettingsSheet);
-
-    dom.backdrop.addEventListener('click', () => {
-      closeTocDrawer();
-      closeLibraryDrawer();
-      closeSettingsSheet();
-    });
-
-    dom.btnPrev.addEventListener('click', () => goToAdjacentChapter(-1));
-    dom.btnNext.addEventListener('click', () => goToAdjacentChapter(1));
-    dom.btnEndPrev.addEventListener('click', () => goToAdjacentChapter(-1));
-    dom.btnEndNext.addEventListener('click', () => goToAdjacentChapter(1));
-
     dom.btnResumeReading.addEventListener('click', () => {
       closeTocDrawer();
       openChapter(state.currentChapterId, { restoreScroll: true });
     });
-
-    dom.tocSearch.addEventListener('input', (e) => {
-      renderTocList(e.target.value);
-    });
-
+    dom.tocSearch.addEventListener('input', (e) => renderReaderTocList(e.target.value));
     dom.tocList.addEventListener('click', (e) => {
       const btn = e.target.closest('.toc-item-btn');
       if (!btn) return;
@@ -1072,13 +1264,26 @@
       openChapter(chapterId, { restoreScroll: false, smoothTop: false });
     });
 
+    dom.btnSettings.addEventListener('click', openSettingsSheet);
+    dom.btnCloseSettings.addEventListener('click', closeSettingsSheet);
+    dom.backdrop.addEventListener('click', () => {
+      closeTocDrawer();
+      closeSettingsSheet();
+    });
+
+    dom.btnPrev.addEventListener('click', () => goToAdjacentChapter(-1));
+    dom.btnNext.addEventListener('click', () => goToAdjacentChapter(1));
+    dom.btnEndPrev.addEventListener('click', () => goToAdjacentChapter(-1));
+    dom.btnEndNext.addEventListener('click', () => goToAdjacentChapter(1));
+
     dom.readerTapZone.addEventListener('click', (e) => {
       if (e.target.closest('a, button, input, .chapter-end-nav')) return;
       const selection = window.getSelection ? window.getSelection().toString() : '';
       if (selection && selection.length > 0) return;
-      toggleChrome();
+      dom.body.classList.toggle('chrome-hidden');
     });
 
+    // Settings controls
     dom.themeButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.settings.theme = btn.dataset.theme;
@@ -1086,19 +1291,16 @@
         saveSettings();
       });
     });
-
     dom.btnFontDec.addEventListener('click', () => {
       state.settings.fontSize = clamp(state.settings.fontSize - 1, 16, 26);
       applySettings();
       saveSettings();
     });
-
     dom.btnFontInc.addEventListener('click', () => {
       state.settings.fontSize = clamp(state.settings.fontSize + 1, 16, 26);
       applySettings();
       saveSettings();
     });
-
     dom.lineHeightButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.settings.lineHeight = Number(btn.dataset.lineHeight);
@@ -1106,7 +1308,6 @@
         saveSettings();
       });
     });
-
     dom.fontButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.settings.fontFamily = btn.dataset.font;
@@ -1115,7 +1316,7 @@
       });
     });
 
-    dom.btnCheckUpdate.addEventListener('click', () => checkAndReloadData(false));
+    dom.btnCheckUpdate.addEventListener('click', () => syncLibraryInBackground(true));
     dom.btnExportBackup.addEventListener('click', exportBackup);
     dom.btnImportBackup.addEventListener('click', () => dom.inputImportBackup.click());
     dom.inputImportBackup.addEventListener('change', (e) => {
@@ -1133,7 +1334,7 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT') return;
+      if (state.view !== 'reader' || e.target.tagName === 'INPUT') return;
       if (e.key === 'ArrowLeft') goToAdjacentChapter(-1);
       if (e.key === 'ArrowRight') goToAdjacentChapter(1);
     });
@@ -1141,15 +1342,12 @@
     initSwipeNavigation();
   }
 
-  /* ========================================================================
-     Bootstrap
-     ======================================================================== */
   async function init() {
     loadPersistedState();
     applySettings();
     bindEvents();
     registerServiceWorker();
-    await initBookData();
+    await initAppData();
   }
 
   document.addEventListener('DOMContentLoaded', init);

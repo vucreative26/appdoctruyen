@@ -1,4 +1,4 @@
-const CACHE_NAME = 'story-pwa-v4';
+const CACHE_NAME = 'story-pwa-v7';
 
 const PRECACHE_ASSETS = [
   './',
@@ -8,8 +8,7 @@ const PRECACHE_ASSETS = [
   './manifest.json',
   './assets/icon-192.png',
   './assets/icon-512.png',
-  './data/library.json',
-  './data/book.json'
+  './data/library.json'
 ];
 
 /**
@@ -70,8 +69,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Khi app chủ động kiểm tra cập nhật dữ liệu (có query ?t=...)
-  if (url.pathname.includes('/data/') && url.pathname.endsWith('.json') && url.searchParams.has('t')) {
+  // Khi app chủ động kiểm tra cập nhật (.json hoặc .md có query ?t=...)
+  if ((url.pathname.endsWith('.json') || url.pathname.endsWith('.md')) && url.searchParams.has('t')) {
     event.respondWith(
       fetch(request, { cache: 'no-store' }).then(async (networkRes) => {
         if (networkRes && networkRes.ok) {
@@ -112,7 +111,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Chiến lược Cache-First cho toàn bộ tài nguyên tĩnh và dữ liệu truyện
+  // Chiến lược Cache-First cho toàn bộ tài nguyên tĩnh, .json và .md
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cachedResponse) => {
       if (cachedResponse) {
