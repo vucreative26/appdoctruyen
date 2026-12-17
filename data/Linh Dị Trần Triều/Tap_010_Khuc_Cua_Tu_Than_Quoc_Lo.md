@@ -621,4 +621,100 @@ Phúc ngồi ngay ngắn bên bàn đá, tay phải đặt nhẹ lên chuỗi tr
 Thanh Trúc, Minh Khôi và thằng Tí đồng loạt gật đầu đồng tình, ánh mắt cả bốn người cùng hướng về phía chân trời đầy nắng mai — sẵn sàng cho những bí mật kinh dị dưới đáy giếng cổ và trận quyết đấu lịch sử vào đêm Rằm tháng Tám đang cận kề.
 
 ---
+
+## HỒI 32: NGHI THỨC DƯỢC SƯ GIẢI ĐỘC NGẢI
+
+Thế nhưng, đến khoảng mười một giờ trưa cùng ngày, khi cả nhóm đang chuẩn bị thu dọn đồ đạc để Khôi, Tí và Trúc quay về thành phố nghỉ ngơi, thì **vết thương trên vai trái của Thầy Ba bất ngờ phát tác dữ dội**!
+
+Ông lão đang ngồi trên phản gỗ bỗng khẽ rên lên một tiếng, sắc mặt từ hồng hào chuyển sang tím tái chỉ trong vòng vài phút, mồ hôi lạnh túa ra ướt đẫm lưng áo bà ba.
+
+"Thầy Ba!! Thầy sao vậy ạ?!" Thanh Trúc hốt hoảng chạy tới kiểm tra vết băng gạc trên vai ông — khi vừa gỡ lớp gạc trắng ra, cô sững sờ nhìn thấy **những đường gân máu màu đen tím đang bò lan tỏa từ miệng vết thương hướng thẳng về phía tim** của Thầy Ba!
+
+"Lạ thật... Mắt trận Huyết Vực đã vỡ rồi, sao độc khí vẫn còn phát tác mạnh thế này?!" Minh Khôi lo lắng hỏi, mở mắt Âm Dương kiểm tra thật kỹ. "Chết mẹ rồi Phúc ơi!! Trong máu của Thầy Ba vẫn còn sót lại **một con trùng ngải nhỏ xíu (Ngải Cổ)** ẩn sâu bên dưới lớp cơ vai! Thuốc kháng sinh bình thường không giết được nó đâu!!"
+
+Cô Tư bước tới xem xét rồi gật đầu nghiêm trọng:
+"Đúng là **Ngải Cổ** của Lão Quỷ Chín Ngón rồi. Loại trùng ngải này bám vào kinh mạch người trúng đòn, hút dương khí để lớn lên. Muốn bức nó ra mà không làm tổn thương tim mạch của Thầy Ba, không thể dùng lực sát phạt mạnh của Trần Triều đánh thẳng vào người thầy được — mà phải dùng **Nước Phép Dược Sư** kết hợp với tay nghề y khoa của con bé Thanh Trúc!"
+
+"Dạ, Cô Tư hướng dẫn cháu cách làm ngay đi ạ!" Trúc vội vàng mở hộp dụng cụ y tế chuẩn bị sẵn nhíp vô trùng và khay inox.
+
+Phúc và Cô Tư lập tức thiết lập một **bàn lễ nhỏ ngay giữa sân Miếu Thánh Trần** hướng về phía Đông (phương vị của Đức Phật Dược Sư Lưu Ly Quang Vương). Trên bàn đặt một **bát nước mưa sạch đựng trong tô sứ trắng**, bên trong thả vài lá **bưởi tươi, ngải cứu và lát gừng già giã nhẹ**, xung quanh thắp **bảy ngọn nến nhỏ (Thất Tinh Đăng)** tượng trưng cho ánh sáng thanh tịnh trừ bệnh tật.
+
+Phúc đứng trang nghiêm trước bàn lễ, hai tay nâng bát nước thảo dược ngang trán, nhắm mắt quán tưởng ánh sáng lưu ly xanh biếc trong suốt, rồi cùng Cô Tư trì tụng rõ ràng hai mươi mốt biến **Dược Sư Quán Đảnh Chân Ngôn**:
+
+*"Nam mô bạc già phạt đế, bệ sát xã, lũ lô thích lưu ly, bác lặc bà, hắc ra xà dã.*
+*Đát tha yết đa da, a ra hắc đế.*
+*Tam miệu tam bột đà da, đát điệt tha.*
+*Án! Bệ sát thệ, bệ sát thệ, bệ sát xã, tam một yết đế tóa ha!"*
+
+Tiếp đó, cả Phúc, Trúc, Khôi và Tí cùng đồng thanh đọc **Bài Kệ Giải Kết**:
+*"Giải kiết, giải kiết, giải oan kiết,*
+*Nghiệp chướng bao đời đều giải hết.*
+*Rửa sạch lòng trần, phát tâm thành kính,*
+*Đối trước Phật đài cầu xin giải kiết.*
+*Dược Sư Phật, Dược Sư Phật!*
+*Tiêu tai diên thọ Dược Sư Phật!*
+*Tùy tâm mãn nguyện Dược Sư Phật!"*
+
+Ngay khi câu kệ cuối cùng vừa dứt, bát nước thảo dược trong tay Phúc khẽ rung nhẹ, tỏa ra một làn hương thơm thanh khiết mát rượi khác hẳn mùi thuốc bắc thông thường!
+
+Thanh Trúc lập tức dùng bông gạc vô trùng thấm đẫm **Nước Phép Dược Sư** rửa trực tiếp lên miệng vết thương trên vai Thầy Ba!
+
+*XÈO!!*
+
+Một làn khói đen mỏng manh bốc lên từ miệng vết thương kèm tiếng rít nhỏ xíu như tiếng dế kêu! Từ sâu bên dưới lớp thịt sưng tấy, **một con sâu nhỏ màu đen bóng dài bằng đốt ngón tay, đầu có hai chiếc ngà sắc nhọn** bị luồng khí thanh tịnh của Nước Phép Dược Sư ép phải chui ngược ra ngoài miệng vết thương!
+
+"Kia rồi!!" Thanh Trúc mắt sáng rực, dùng chiếc nhíp thép vô trùng kẹp gọn chính xác con trùng ngải đen kịt gắp thẳng ra ngoài, rồi ném ngay vào chậu than hồng đang cháy rực bên cạnh!
+
+*TÁCH!* — Con trùng ngải nổ đánh tách một cái rồi cháy rụi thành tro!
+
+Ngay lập tức, những đường gân máu màu đen tím trên vai Thầy Ba rút lui hoàn toàn, sắc mặt ông lão nhanh chóng hồng hào trở lại và hơi thở trở nên êm ái, nhẹ nhõm.
+
+"Tốt lắm... Trình độ y thuật và tâm lực của các con phối hợp thật sự rất nhuần nhuyễn," Thầy Ba thở phào một hơi dài, mỉm cười hiền hậu hiếm có nhìn Thanh Trúc và Phúc.
+
+---
+
+## HỒI 33: TRUY DẤU XÁC THẬT CON MA LAI
+
+Bốn giờ chiều, sau khi thấy Thầy Ba đã hoàn toàn qua cơn nguy hiểm và ngủ say tĩnh dưỡng trong gian nhà ngang, Phúc quay sang bàn bạc với Khôi, Tí và Thanh Trúc:
+"Con **Ma Lai rút ruột** đêm qua bị thương bỏ chạy về hướng bờ kênh Xóm Lò Gốm. Nếu để nó hồi phục lại, nó sẽ tiếp tục đi hút máu trẻ con và báo tin cho Lão Quỷ Chín Ngón. Tụi mình nhân lúc trời còn sáng, quay lại Xóm Lò Gốm lần theo dấu vết tà khí để xử lý dứt điểm cái ổ luyện tà thuật của nó đi!"
+
+Cả nhóm đồng tình ngay lập tức.
+
+Năm giờ chiều, bộ tứ quay trở lại khu vực bờ kênh đen nằm phía sau Chợ Đêm Xóm Lò Gốm. Minh Khôi mở **Song Đồng Âm Dương Nhãn** nhìn dọc theo con đường đất lầy lội ven kênh — quả nhiên, trên mặt đất ẩm ướt vẫn còn vương lại **những giọt máu đen lẫn mùi tanh khét của nội tạng bị lửa Ngũ Lôi thiêu cháy** kéo dài tới một căn chòi lá lụp xụp dựng tạm bằng tôn cũ và ván ép nằm khuất sau bụi chuối hoang!
+
+Xung quanh căn chòi lá nồng nặc mùi hôi thối của xác động vật chết và mùi thuốc ngải nấu sôi sùng sục!
+
+Phúc ra hiệu cho Tí và Trúc đứng chắn hai bên cửa, rồi dùng thanh **Thất Tinh Đào Mộc Kiếm** đẩy tung cánh cửa ván ép mục nát bước vào bên trong!
+
+Cảnh tượng bên trong căn chòi tối om khiến cả bốn đứa phải nín thở:
+
+Trên chiếc giường tre ọp ẹp ở góc chòi, **một bà lão gầy gò da bọc xương, mặt mũi nhăn nheo quái dị** đang nằm co quắp thở dốc, phần bụng và cổ của bà ta quấn đầy những miếng giẻ rách thấm máu đen — chính là **vết thương do bị chùm ruột linh thể cháy sém đêm qua phản phệ lên thân xác thật**! Ngay bên cạnh giường tre là một **nồi đất nung đen kịt đang đun trên bếp than**, bên trong sôi ùng ục thứ nước màu đỏ sẫm bốc mùi tanh nồng nặc cùng mấy con cóc khô và bùa giấy đen!
+
+Thấy bốn người đột ngột xông vào, bà lão trợn trừng hai con mắt đục ngầu đầy tia máu, gầm lên một tiếng khàn đặc rồi vơ lấy con dao bầu rỉ sét dưới gầm giường định lao tới chém bừa!
+
+*"Đứng yên đó!!"*
+
+Phúc không đánh vào người sống bằng kiếm gỗ đào, mà bước nhanh một bước theo **Bát Quái Bộ**, vung cây **Roi Dâu Cửu Tiết** quất mạnh xuống mặt đất ngay trước mũi chân bà lão làm tia lửa vàng đỏ nổ *BỐP!* một tiếng vang dội!
+
+Cùng lúc đó, Thanh Trúc vung **Quạt Đỏ Tứ Phủ** thổi bạt luồng khói độc từ nồi ngải đang sôi, còn thằng Tí lắc mạnh **Trấn Hồn Linh** một tiếng *KENG!!* khiến bà lão đau đầu choáng váng, đánh rơi con dao bầu xuống đất rồi ngã gục bất tỉnh!
+
+Phúc bước tới dùng **Thất Tinh Đào Mộc Kiếm** đâm thẳng một nhát phá vỡ hoàn toàn **nồi đất nung luyện ngải Ma Lai** trên bếp than, rồi đọc vang **Chú Chuẩn Đề** (*Án, chiếc lệ, chủ lệ, chuẩn đề, ta bà ha!*) thiêu rụi toàn bộ đống bùa chú Lỗ Ban giấu dưới gầm giường! Một luồng khói đen hình cái đầu người phụ nữ rít lên thảm thiết thoát ra khỏi thân xác bà lão rồi tan biến vĩnh viễn trong ngọn lửa chính khí!
+
+Từ nay về sau, con Ma Lai rút ruột chuyên hại người ở Xóm Lò Gốm đã hoàn toàn bị phế bỏ tà thuật, không còn khả năng tách đầu hại người được nữa. Nhóm bạn gọi điện báo tin ẩn danh cho công an khu vực tới kiểm tra căn chòi hoang để đưa bà lão đi cấp cứu và xử lý theo quy định pháp luật, rồi lặng lẽ rút lui trước khi trời tối hẳn.
+
+---
+
+## HỒI 34: ĐÊM TĨNH LẶNG TRƯỚC TRẬN ĐẠI CHIẾN
+
+Tám giờ tối, Phúc về tới nhà ở xóm Bến Đá.
+
+Sau khi ăn cơm tối cùng ba mẹ, cậu lên phòng tắm rửa sạch sẽ rồi xuống gian giữa thắp ba nén nhang trầm lên **bàn thờ Cửu Huyền Thất Tổ họ Trần**. Nhìn bát hương sứ đã từng nứt đôi phần nhỏ ở lần cứu mạng đầu tiên nay tỏa hương thơm ấm áp, khói nhang bay thẳng tắp lên cao đầy bình yên, lòng Phúc dâng lên một sự vững tâm kỳ lạ.
+
+Chỉ còn hai ngày nữa là tới **đêm Rằm tháng Tám** — đêm hẹn quyết đấu sinh tử với **Lão Quỷ Chín Ngón** tại mắt trận cuối cùng: **Ngôi Trường Tiểu Học Cũ có Giếng Cổ**.
+
+Cậu nhìn chuỗi tràng hạt **108 hạt gỗ Bồ Đề** trên cổ tay trái, nhìn tấm **Kim Bài Hộ Mệnh Trần Triều** trên ngực, và nhớ tới ánh mắt tin tưởng của Khôi, Tí, Thanh Trúc, Thầy Ba cùng Cô Tư.
+
+*"Từ một thằng nhóc trẻ trâu không tin trời đất, tới hôm nay đứng trước trận chiến lớn nhất cuộc đời... Hóa ra mọi bước đi đều có sự sắp đặt của nhân quả,"* Phúc khẽ mỉm cười điềm tĩnh, cúi đầu lạy tạ Gia Tiên ba lạy thật sâu rồi quay lên phòng ngủ nghỉ ngơi giữ sức — sẵn sàng cho một đêm Rằm tháng Tám rúng động trời đất ở **Tập 11**!
+
+---
 *(Hết Tập 10)*
