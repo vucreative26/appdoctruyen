@@ -1,0 +1,127 @@
+name: Auto Update Story Library
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'data/**'
+      - '!data/library.json'
+      - '!data/**/meta.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-library:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan data folder and update library.json & meta.json
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+
+          const dataDir = path.resolve("data");
+          const palette = ["#7C2D12", "#1E3A8A", "#065F46", "#581C87", "#991B1B", "#374151"];
+          const natSort = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+          const slugify = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          const getTitle = (fp, fn) => {
+            const lines = fs.readFileSync(fp, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/);
+            for (const l of lines) {
+              const t = l.trim();
+              if (!t) continue;
+              const m = t.match(/^#{1,3}\s+(.+?)\s*#*$/);
+              if (m) return m[1].trim();
+              break;
+            }
+            return path.basename(fn, ".md").replace(/[_-]+/g, " ").trim();
+          };
+          const fmtVol = (n) => n.replace(/[_-]+/g, " ").trim().replace(/^Tap\s*0*(\d+)/i, "Tập $1:");
+
+          const storyDirs = fs.readdirSync(dataDir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort(natSort);
+          const stories = [];
+          let cIdx = 0;
+
+          for (const sName of storyDirs) {
+            const sPath = path.join(dataDir, sName);
+            const metaPath = path.join(sPath, "meta.json");
+            let existing = null;
+            if (fs.existsSync(metaPath)) {
+              try { existing = JSON.parse(fs.readFileSync(metaPath, "utf8")); } catch {}
+            }
+            const entries = fs.readdirSync(sPath, { withFileTypes: true });
+            const subDirs = entries.filter(e => e.isDirectory()).map(e => e.name).sort(natSort);
+            const rootMds = entries.filter(e => e.isFile() && /\.md$/i.test(e.name)).map(e => e.name).sort(natSort);
+
+            const volumes = [];
+            let chapId = 0, volId = 0;
+
+            for (const vName of subDirs) {
+              const vPath = path.join(sPath, vName);
+              const mds = fs.readdirSync(vPath, { withFileTypes: true }).filter(e => e.isFile() && /\.md$/i.test(e.name)).map(e => e.name).sort(natSort);
+              if (!mds.length) continue;
+              volId++;
+              volumes.push({
+                id: volId,
+                title: fmtVol(vName),
+                chapters: mds.map(fn => ({ id: ++chapId, title: getTitle(path.join(vPath, fn), fn), file: `./data/${sName}/${vName}/${fn}` }))
+              });
+            }
+
+            if (rootMds.length) {
+              volId++;
+              volumes.push({
+                id: volId,
+                title: subDirs.length ? "Tập khác" : "Danh sách tập",
+                chapters: rootMds.map(fn => ({ id: ++chapId, title: getTitle(path.join(sPath, fn), fn), file: `./data/${sName}/${fn}` }))
+              });
+            }
+
+            if (!chapId) continue;
+            const sId = slugify(sName);
+            const coverColor = existing?.coverColor || palette[cIdx % palette.length];
+            cIdx++;
+            const meta = {
+              id: sId,
+              title: existing?.title || sName,
+              author: existing?.author || "Sưu tầm",
+              genres: existing?.genres || ["Truyện chữ"],
+              description: existing?.description || `Bộ truyện ${sName} gồm ${chapId} chương định dạng Markdown, hỗ trợ đọc offline 100%.`,
+              coverColor,
+              totalChapters: chapId,
+              volumes
+            };
+            fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2), "utf8");
+            stories.push({
+              id: sId,
+              title: meta.title,
+              author: meta.author,
+              genres: meta.genres,
+              description: meta.description,
+              coverColor,
+              totalChapters: chapId,
+              totalVolumes: volumes.length,
+              metaFile: `./data/${sName}/meta.json`
+            });
+          }
+
+          fs.writeFileSync(path.join(dataDir, "library.json"), JSON.stringify({
+            libraryTitle: "Tủ Truyện Offline",
+            updatedAt: new Date().toISOString().slice(0, 10),
+            stories
+          }, null, 2), "utf8");
+          '
+
+      - name: Commit updated library & meta files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/library.json data/*/meta.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: auto-update library.json and meta.json"
+            git push
+          fi
