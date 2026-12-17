@@ -1,34 +1,17 @@
 {
-    "libraryTitle":  "Tủ Truyện Offline",
-    "updatedAt":  "2026-12-17",
-    "stories":  [
-                    {
-                        "id":  "linh-di-tran-trieu",
-                        "title":  "Linh Dị Trần Triều",
-                        "author":  "Sưu tầm",
-                        "genres":  [
-                                       "Truyện chữ"
-                                   ],
-                        "description":  "Bộ truyện Linh Dị Trần Triều gồm 6 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
-                        "coverColor":  "#7C2D12",
-                        "totalChapters":  6,
-                        "totalVolumes":  1,
-                        "metaFile":  "./data/Linh Dị Trần Triều/meta.json"
-                    },
-                    {
-                        "id":  "nhan-gian-troc-quy",
-                        "title":  "Nhân Gian Tróc Quỷ",
-                        "author":  "Sưu tầm",
-                        "genres":  [
-                                       "Linh Dị",
-                                       "Huyền Huyễn",
-                                       "Tróc Quỷ"
-                                   ],
-                        "description":  "Câu chuyện theo chân truyền nhân Mao Sơn xuống núi hành tẩu nhân gian, phá giải hàng loạt vụ quỷ án kỳ bí từ Diệp Gia Thôn đến những bí mật kinh thiên nơi Âm Ty. Mỗi chương là một màn đối đầu nghẹt thở giữa đạo pháp chính tông và tà linh cổ xưa.",
-                        "coverColor":  "#7C2D12",
-                        "totalChapters":  200,
-                        "totalVolumes":  2,
-                        "metaFile":  "./data/Nhân Gian Tróc Quỷ/meta.json"
-                    }
-                ]
+  "libraryTitle": "Tủ Truyện Offline",
+  "updatedAt": "2026-12-17",
+  "stories": [
+    {
+      "id": "linh-di-tran-trieu",
+      "title": "Linh Dị Trần Triều",
+      "author": "Sưu tầm",
+      "genres": "Truyện chữ",
+      "description": "Bộ truyện Linh Dị Trần Triều gồm 6 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
+      "coverColor": "#7C2D12",
+      "totalChapters": 20,
+      "totalVolumes": 1,
+      "metaFile": "./data/Linh Dị Trần Triều/meta.json"
+    }
+  ]
 }

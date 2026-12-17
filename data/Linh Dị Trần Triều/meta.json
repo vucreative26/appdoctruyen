@@ -1,47 +1,117 @@
 {
-    "id":  "linh-di-tran-trieu",
-    "title":  "Linh Dị Trần Triều",
-    "author":  "Sưu tầm",
-    "genres":  "Truyện chữ",
-    "description":  "Bộ truyện Linh Dị Trần Triều gồm 6 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
-    "coverColor":  "#7C2D12",
-    "totalChapters":  6,
-    "volumes":  [
-                    {
-                        "id":  1,
-                        "title":  "Danh sách tập",
-                        "chapters":  [
-                                         {
-                                             "id":  1,
-                                             "title":  "TẬP 1: TAM KIẾP KHAI TÂM",
-                                             "file":  "./data/Linh Dị Trần Triều/Tap_001_Tam_Kiep_Khai_Tam.md"
-                                         },
-                                         {
-                                             "id":  2,
-                                             "title":  "TẬP 2: TIẾNG GÕ CỬA LÚC BA GIỜ SÁNG",
-                                             "file":  "./data/Linh Dị Trần Triều/Tap_002_Tieng_Go_Cua_Luc_Ba_Gio.md"
-                                         },
-                                         {
-                                             "id":  3,
-                                             "title":  "TẬP 3: NGƯỜI THẦY GIỮ ẤN TRẦN TRIỀU",
-                                             "file":  "./data/Linh Dị Trần Triều/Tap_003_Nguoi_Thay_Giu_An_Tran_Trieu.md"
-                                         },
-                                         {
-                                             "id":  4,
-                                             "title":  "TẬP 4: ĐÔI MẮT ÂM DƯƠNG",
-                                             "file":  "./data/Linh Dị Trần Triều/Tap_004_Doi_Mat_Am_Duong.md"
-                                         },
-                                         {
-                                             "id":  5,
-                                             "title":  "TẬP 5: THANG MÁY SỐ BỐN BỆNH VIỆN CŨ",
-                                             "file":  "./data/Linh Dị Trần Triều/Tap_005_Thang_May_So_Bon_Benh_Vien_Cu.md"
-                                         },
-                                         {
-                                             "id":  6,
-                                             "title":  "TẬP 6: CON BÚP BÊ BÃI RÁC",
-                                             "file":  "./data/Linh Dị Trần Triều/Tap_006_Con_Bup_Be_Bai_Rac.md"
-                                         }
-                                     ]
-                    }
-                ]
+  "id": "linh-di-tran-trieu",
+  "title": "Linh Dị Trần Triều",
+  "author": "Sưu tầm",
+  "genres": "Truyện chữ",
+  "description": "Bộ truyện Linh Dị Trần Triều gồm 6 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
+  "coverColor": "#7C2D12",
+  "totalChapters": 20,
+  "volumes": [
+    {
+      "id": 1,
+      "title": "Danh sách tập",
+      "chapters": [
+        {
+          "id": 1,
+          "title": "TẬP 1: TAM KIẾP KHAI TÂM",
+          "file": "./data/Linh Dị Trần Triều/Tap_001_Tam_Kiep_Khai_Tam.md"
+        },
+        {
+          "id": 2,
+          "title": "TẬP 2: TIẾNG GÕ CỬA LÚC BA GIỜ SÁNG",
+          "file": "./data/Linh Dị Trần Triều/Tap_002_Tieng_Go_Cua_Luc_Ba_Gio.md"
+        },
+        {
+          "id": 3,
+          "title": "TẬP 3: NGƯỜI THẦY GIỮ ẤN TRẦN TRIỀU",
+          "file": "./data/Linh Dị Trần Triều/Tap_003_Nguoi_Thay_Giu_An_Tran_Trieu.md"
+        },
+        {
+          "id": 4,
+          "title": "TẬP 4: ĐÔI MẮT ÂM DƯƠNG",
+          "file": "./data/Linh Dị Trần Triều/Tap_004_Doi_Mat_Am_Duong.md"
+        },
+        {
+          "id": 5,
+          "title": "TẬP 5: THANG MÁY SỐ BỐN BỆNH VIỆN CŨ",
+          "file": "./data/Linh Dị Trần Triều/Tap_005_Thang_May_So_Bon_Benh_Vien_Cu.md"
+        },
+        {
+          "id": 6,
+          "title": "TẬP 6: CON BÚP BÊ BÃI RÁC",
+          "file": "./data/Linh Dị Trần Triều/Tap_006_Con_Bup_Be_Bai_Rac.md"
+        },
+        {
+          "id": 7,
+          "title": "TẬP 7: BỮA CƠM CÚNG CÔ HỒN THÁNG BẢY",
+          "file": "./data/Linh Dị Trần Triều/Tap_007_Bua_Com_Cung_Co_Hon_Thang_Bay.md"
+        },
+        {
+          "id": 8,
+          "title": "TẬP 8: ĐÁM CƯỚI ÂM TRONG HẺM CỤT",
+          "file": "./data/Linh Dị Trần Triều/Tap_008_Dam_Cuoi_Am_Trong_Hem_Cut.md"
+        },
+        {
+          "id": 9,
+          "title": "TẬP 9: BÓNG DÁNG CỬA MẪU",
+          "file": "./data/Linh Dị Trần Triều/Tap_009_Bong_Dang_Cua_Mau.md"
+        },
+        {
+          "id": 10,
+          "title": "TẬP 10: KHÚC CUA TỬ THẦN QUỐC LỘ",
+          "file": "./data/Linh Dị Trần Triều/Tap_010_Khuc_Cua_Tu_Than_Quoc_Lo.md"
+        },
+        {
+          "id": 11,
+          "title": "TẬP 11: GIẾNG CỔ TRƯỜNG TIỂU HỌC VÀ ĐÊM RẰM THÁNG TÁM",
+          "file": "./data/Linh Dị Trần Triều/Tap_011_Gieng_Co_Truong_Tieu_Hoc.md"
+        },
+        {
+          "id": 12,
+          "title": "TẬP 12: CHIẾC GƯƠNG ĐỒNG TIỆM ĐỒ CỔ",
+          "file": "./data/Linh Dị Trần Triều/Tap_012_Chiec_Guong_Dong_Tiem_Do_Co.md"
+        },
+        {
+          "id": 13,
+          "title": "TẬP 13: ĐẠI TRẬN CÔNG TRƯỜNG HOÀNG GIA",
+          "file": "./data/Linh Dị Trần Triều/Tap_013_Dai_Tran_Cong_Truong_Hoang_Gia.md"
+        },
+        {
+          "id": 14,
+          "title": "TẬP 14: BÙA YÊU NƠI CÔNG SỞ",
+          "file": "./data/Linh Dị Trần Triều/Tap_014_Bua_Yeu_Noi_Cong_So.md"
+        },
+        {
+          "id": 15,
+          "title": "TẬP 15: CUỘC PHỤC KÍCH TRONG RỪNG CAO SU",
+          "file": "./data/Linh Dị Trần Triều/Tap_015_Cuoc_Phuc_Kich_Trong_Rung_Cao_Su.md"
+        },
+        {
+          "id": 16,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 16: CON ĐƯỜNG MÙ SƯƠNG NGOẠI Ô",
+          "file": "./data/Linh Dị Trần Triều/Tap_016_Con_Duong_Mu_Suong_Ngoai_O.md"
+        },
+        {
+          "id": 17,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 17: THỦY PHỦ CỔ MIẾU SÔNG TIỀN",
+          "file": "./data/Linh Dị Trần Triều/Tap_017_Thuy_Phu_Co_Mieu_Song_Tien.md"
+        },
+        {
+          "id": 18,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 18: ĐÒN TRÙ YỂM TỪ XA & BÁT HƯƠNG NỨT ĐÔI",
+          "file": "./data/Linh Dị Trần Triều/Tap_018_Don_Tru_Yem_Tu_Xa_Va_Bat_Huong_Nut_Doi.md"
+        },
+        {
+          "id": 19,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 19: RỪNG NGẬP MẶN CẦN GIỜ & ĐỘI QUÂN ÂM BINH THỨ HAI",
+          "file": "./data/Linh Dị Trần Triều/Tap_019_Rung_Ngap_Man_Can_Gio.md"
+        },
+        {
+          "id": 20,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 20: NHÀ HÁT CŨ ÁO ĐỎ",
+          "file": "./data/Linh Dị Trần Triều/Tap_020_Nha_Hat_Cu_Ao_Do.md"
+        }
+      ]
+    }
+  ]
 }
