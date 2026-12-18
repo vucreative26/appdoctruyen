@@ -5,7 +5,7 @@
   "genres": "Truyện chữ",
   "description": "Bộ truyện Linh Dị Trần Triều gồm 6 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
   "coverColor": "#7C2D12",
-  "totalChapters": 20,
+  "totalChapters": 25,
   "volumes": [
     {
       "id": 1,
@@ -110,6 +110,31 @@
           "id": 20,
           "title": "ÂM THẦN THÍCH TÂM — TẬP 20: NHÀ HÁT CŨ ÁO ĐỎ",
           "file": "./data/Linh Dị Trần Triều/Tap_020_Nha_Hat_Cu_Ao_Do.md"
+        },
+        {
+          "id": 21,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 21: QUỶ TRÙNG TANG & TIẾNG CHIM LÚC NỬA ĐÊM",
+          "file": "./data/Linh Dị Trần Triều/Tap_021_Quy_Trung_Tang.md"
+        },
+        {
+          "id": 22,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 22: BIỆT THỰ SƯƠNG MÙ ĐÀ LẠT (PHẦN 1/3)",
+          "file": "./data/Linh Dị Trần Triều/Tap_022_Biet_Thu_Suong_Mu_Da_Lat_Phan_1.md"
+        },
+        {
+          "id": 23,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 23: BIỆT THỰ SƯƠNG MÙ ĐÀ LẠT (PHẦN 2/3)",
+          "file": "./data/Linh Dị Trần Triều/Tap_023_Biet_Thu_Suong_Mu_Da_Lat_Phan_2.md"
+        },
+        {
+          "id": 24,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 24: BIỆT THỰ SƯƠNG MÙ ĐÀ LẠT (PHẦN 3/3)",
+          "file": "./data/Linh Dị Trần Triều/Tap_024_Biet_Thu_Suong_Mu_Da_Lat_Phan_3.md"
+        },
+        {
+          "id": 25,
+          "title": "ÂM THẦN THÍCH TÂM — TẬP 25: CÂY ĐA TRĂM TUỔI ĐÌNH LÀNG & MỘC TINH LỆ QUỶ",
+          "file": "./data/Linh Dị Trần Triều/Tap_025_Cay_Da_Tram_Tuoi_Dinh_Lang.md"
         }
       ]
     }

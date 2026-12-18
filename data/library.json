@@ -1,6 +1,6 @@
 {
   "libraryTitle": "Tủ Truyện Offline",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "stories": [
     {
       "id": "linh-di-tran-trieu",
@@ -9,7 +9,7 @@
       "genres": "Truyện chữ",
       "description": "Bộ truyện Linh Dị Trần Triều gồm 6 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
       "coverColor": "#7C2D12",
-      "totalChapters": 20,
+      "totalChapters": 25,
       "totalVolumes": 1,
       "metaFile": "./data/Linh Dị Trần Triều/meta.json"
     }
