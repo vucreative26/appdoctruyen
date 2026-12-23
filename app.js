@@ -22,7 +22,8 @@
     fontSize: 19,
     lineHeight: 1.7,
     fontFamily: 'sans',
-    ttsRate: 1.0
+    ttsRate: 1.0,
+    audioBaseUrl: ''
   };
 
   const TTS_RATES = [0.9, 1.0, 1.15, 1.25, 1.5, 1.75];
@@ -47,6 +48,7 @@
     currentChapterId: 1,
     readChapters: new Set(),
     scrollPositions: {},
+    audioPositions: {},
     settings: { ...DEFAULT_SETTINGS },
     swRegistration: null,
     isRestoringScroll: false,
@@ -54,6 +56,7 @@
     tts: {
       active: false,
       playing: false,
+      mode: 'tts', // 'mp3' | 'tts'
       autoNext: true,
       chunks: [],
       chunkIndex: 0,
@@ -120,8 +123,14 @@
     btnSettings: document.getElementById('btn-settings'),
     btnNext: document.getElementById('btn-next'),
 
-    // TTS Mini-Player
+    // TTS & MP3 Mini-Player
     ttsBar: document.getElementById('tts-bar'),
+    ttsSeekRow: document.getElementById('tts-seek-row'),
+    ttsTimeCur: document.getElementById('tts-time-cur'),
+    ttsSeek: document.getElementById('tts-seek'),
+    ttsTimeDur: document.getElementById('tts-time-dur'),
+    btnTtsBack15: document.getElementById('btn-tts-back15'),
+    btnTtsFwd15: document.getElementById('btn-tts-fwd15'),
     btnTtsPlay: document.getElementById('btn-tts-play'),
     ttsIconPlay: document.getElementById('tts-icon-play'),
     ttsIconPause: document.getElementById('tts-icon-pause'),
@@ -130,6 +139,7 @@
     btnTtsRate: document.getElementById('btn-tts-rate'),
     btnTtsAuto: document.getElementById('btn-tts-auto'),
     btnTtsClose: document.getElementById('btn-tts-close'),
+    audioPlayer: document.getElementById('story-audio-player'),
 
     // Drawers & Sheets
     backdrop: document.getElementById('backdrop'),
@@ -151,6 +161,8 @@
     lineHeightButtons: document.querySelectorAll('[data-line-height]'),
     fontButtons: document.querySelectorAll('[data-font]'),
     btnCheckUpdate: document.getElementById('btn-check-update'),
+    inputAudioBaseUrl: document.getElementById('input-audio-base-url'),
+    btnSaveAudioUrl: document.getElementById('btn-save-audio-url'),
     btnExportBackup: document.getElementById('btn-export-backup'),
     btnImportBackup: document.getElementById('btn-import-backup'),
     inputImportBackup: document.getElementById('input-import-backup'),
@@ -320,7 +332,10 @@
             : DEFAULT_SETTINGS.fontFamily,
           ttsRate: TTS_RATES.includes(Number(savedSettings.ttsRate))
             ? Number(savedSettings.ttsRate)
-            : DEFAULT_SETTINGS.ttsRate
+            : DEFAULT_SETTINGS.ttsRate,
+          audioBaseUrl: typeof savedSettings.audioBaseUrl === 'string'
+            ? savedSettings.audioBaseUrl.trim()
+            : ''
         };
       }
 
@@ -358,6 +373,8 @@
         : 1;
     state.scrollPositions =
       entry.scrollPositions && typeof entry.scrollPositions === 'object' ? { ...entry.scrollPositions } : {};
+    state.audioPositions =
+      entry.audioPositions && typeof entry.audioPositions === 'object' ? { ...entry.audioPositions } : {};
     state.readChapters = new Set(
       Array.isArray(entry.readChapters)
         ? entry.readChapters.map(Number).filter((id) => Number.isInteger(id) && id > 0)
@@ -377,6 +394,7 @@
     state.progressByBook[state.activeStoryId] = {
       lastChapterId: state.currentChapterId,
       scrollPositions: state.scrollPositions,
+      audioPositions: state.audioPositions,
       readChapters: [...state.readChapters]
     };
 
@@ -412,6 +430,9 @@
     dom.fontButtons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.font === fontFamily));
     if (dom.btnTtsRate) {
       dom.btnTtsRate.textContent = `${state.settings.ttsRate}x`;
+    }
+    if (dom.inputAudioBaseUrl) {
+      dom.inputAudioBaseUrl.value = state.settings.audioBaseUrl || '';
     }
   }
 
@@ -995,11 +1016,7 @@
     saveReadingProgress();
 
     if (continueTts && state.tts.active) {
-      buildTtsChunks();
-      state.tts.chunkIndex = 0;
-      state.tts.playing = true;
-      updateTtsUI();
-      speakCurrentChunk();
+      startTts();
     }
   }
 
@@ -1076,20 +1093,87 @@
     });
   }
 
+  function formatAudioTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '00:00';
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  }
+
+  function resolveChapterAudioUrl(chapter) {
+    if (!chapter || !chapter.file) return '';
+    const base = (
+      state.settings.audioBaseUrl ||
+      state.metas[state.activeStoryId]?.audioBaseUrl ||
+      state.library?.audioBaseUrl ||
+      ''
+    )
+      .trim()
+      .replace(/\/+$/, '');
+
+    if (base) {
+      const rel = chapter.file.replace(/^\.\/data\//, '').replace(/^\.\//, '').replace(/\.md$/i, '.mp3');
+      return encodeURI(`${base}/${rel}`);
+    }
+    return encodeURI(chapter.file.replace(/\.md$/i, '.mp3'));
+  }
+
+  function updateMediaSessionMetadata(chapter) {
+    if (!('mediaSession' in navigator) || !chapter) return;
+    const meta = state.metas[state.activeStoryId];
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: chapter.title || 'Đang nghe truyện',
+      artist: meta?.title || 'Tủ Truyện Offline',
+      album: meta?.author || ''
+    });
+    navigator.mediaSession.setActionHandler('play', () => toggleTtsPlay());
+    navigator.mediaSession.setActionHandler('pause', () => toggleTtsPlay());
+    navigator.mediaSession.setActionHandler('seekbackward', () => seekAudioBy(-15));
+    navigator.mediaSession.setActionHandler('seekforward', () => seekAudioBy(15));
+    navigator.mediaSession.setActionHandler('previoustrack', () => goToAdjacentChapter(-1));
+    navigator.mediaSession.setActionHandler('nexttrack', () => goToAdjacentChapter(1));
+  }
+
+  function seekAudioBy(deltaSec) {
+    if (state.tts.mode !== 'mp3' || !dom.audioPlayer) return;
+    const dur = dom.audioPlayer.duration || 0;
+    const next = clamp((dom.audioPlayer.currentTime || 0) + deltaSec, 0, dur || 999999);
+    dom.audioPlayer.currentTime = next;
+  }
+
   function updateTtsUI() {
-    const { active, playing, chunks, chunkIndex, autoNext } = state.tts;
+    const { active, playing, mode, chunks, chunkIndex, autoNext } = state.tts;
     dom.ttsBar.hidden = !active;
     dom.btnTts.classList.toggle('is-active', active);
+
+    const isMp3 = mode === 'mp3';
+    dom.ttsSeekRow.hidden = !isMp3;
+    dom.btnTtsBack15.hidden = !isMp3;
+    dom.btnTtsFwd15.hidden = !isMp3;
 
     dom.ttsIconPlay.hidden = playing;
     dom.ttsIconPause.hidden = !playing;
     dom.btnTtsAuto.classList.toggle('is-active', autoNext);
     dom.btnTtsRate.textContent = `${state.settings.ttsRate}x`;
 
-    const total = chunks.length;
-    const current = total > 0 ? Math.min(chunkIndex + 1, total) : 0;
-    dom.ttsProgressText.textContent = `Đoạn ${current}/${total}`;
-    dom.ttsStatusText.textContent = playing ? 'Đang đọc truyện...' : 'Đang tạm dừng';
+    if (isMp3) {
+      const cur = dom.audioPlayer?.currentTime || 0;
+      const dur = dom.audioPlayer?.duration || 0;
+      dom.ttsTimeCur.textContent = formatAudioTime(cur);
+      dom.ttsTimeDur.textContent = formatAudioTime(dur);
+      if (dur > 0) {
+        dom.ttsSeek.max = String(Math.floor(dur));
+        dom.ttsSeek.value = String(Math.floor(cur));
+      }
+      dom.ttsProgressText.textContent = 'Audio MP3 (Cloudflare R2)';
+      dom.ttsStatusText.textContent = playing ? 'Đang phát Audio...' : 'Đang tạm dừng';
+    } else {
+      const total = chunks.length;
+      const current = total > 0 ? Math.min(chunkIndex + 1, total) : 0;
+      dom.ttsProgressText.textContent = `Đoạn ${current}/${total}`;
+      dom.ttsStatusText.textContent = playing ? 'Đang đọc (giọng thiết bị)...' : 'Đang tạm dừng';
+    }
   }
 
   function speakCurrentChunk() {
@@ -1162,7 +1246,67 @@
     window.speechSynthesis.speak(utterance);
   }
 
-  function startTts() {
+  async function startTts() {
+    const chapter = state.flatChapters.find((c) => c.id === state.currentChapterId);
+    const mp3Url = resolveChapterAudioUrl(chapter);
+
+    if (mp3Url && dom.audioPlayer) {
+      // Thử kiểm tra & phát file MP3 từ Cloudflare R2 (hoặc cạnh file .md)
+      state.tts.active = true;
+      state.tts.mode = 'mp3';
+      state.tts.playing = false;
+      updateTtsUI();
+      dom.ttsStatusText.textContent = 'Đang kiểm tra file MP3...';
+
+      const tryMp3 = await new Promise((resolve) => {
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          dom.audioPlayer.removeEventListener('canplay', onReady);
+          dom.audioPlayer.removeEventListener('error', onErr);
+          resolve(ok);
+        };
+        const onReady = () => done(true);
+        const onErr = () => done(false);
+        dom.audioPlayer.addEventListener('canplay', onReady, { once: true });
+        dom.audioPlayer.addEventListener('error', onErr, { once: true });
+        dom.audioPlayer.src = mp3Url;
+        dom.audioPlayer.playbackRate = state.settings.ttsRate || 1.0;
+        dom.audioPlayer.load();
+        setTimeout(() => done(false), 6000);
+      });
+
+      if (tryMp3) {
+        const savedTime = Number(state.audioPositions[String(chapter.id)] || 0);
+        if (savedTime > 2 && savedTime < (dom.audioPlayer.duration || 999999) - 3) {
+          dom.audioPlayer.currentTime = savedTime;
+        }
+        try {
+          await dom.audioPlayer.play();
+          state.tts.playing = true;
+          updateMediaSessionMetadata(chapter);
+          updateTtsUI();
+          return;
+        } catch {
+          // Nếu trình duyệt chặn autoplay, vẫn giữ bar MP3 ở trạng thái sẵn sàng bấm Play
+          state.tts.playing = false;
+          updateMediaSessionMetadata(chapter);
+          updateTtsUI();
+          return;
+        }
+      }
+
+      // Không có MP3 -> chuyển sang giọng đọc thiết bị
+      dom.audioPlayer.removeAttribute('src');
+      dom.audioPlayer.load();
+      showToast('Tập này chưa có MP3, chuyển sang giọng thiết bị');
+    }
+
+    startWebSpeechTts();
+  }
+
+  function startWebSpeechTts() {
     if (!('speechSynthesis' in window)) {
       showToast('Thiết bị không hỗ trợ đọc giọng nói');
       return;
@@ -1173,12 +1317,12 @@
       return;
     }
 
-    // Tự tìm đoạn gần vị trí đang cuộn màn hình để bắt đầu đọc đúng chỗ đang xem
     const viewportMid = window.innerHeight * 0.35;
     const foundIdx = state.tts.chunks.findIndex((c) => {
       const rect = c.el.getBoundingClientRect();
       return rect.bottom >= viewportMid;
     });
+    state.tts.mode = 'tts';
     state.tts.chunkIndex = foundIdx >= 0 ? foundIdx : 0;
     state.tts.active = true;
     state.tts.playing = true;
@@ -1189,6 +1333,21 @@
   function toggleTtsPlay() {
     if (!state.tts.active) {
       startTts();
+      return;
+    }
+    if (state.tts.mode === 'mp3' && dom.audioPlayer) {
+      if (dom.audioPlayer.paused) {
+        dom.audioPlayer.play().then(() => {
+          state.tts.playing = true;
+          updateTtsUI();
+        }).catch(() => {});
+      } else {
+        dom.audioPlayer.pause();
+        state.tts.playing = false;
+        state.audioPositions[String(state.currentChapterId)] = Math.floor(dom.audioPlayer.currentTime || 0);
+        saveReadingProgress();
+        updateTtsUI();
+      }
       return;
     }
     if (state.tts.playing) {
@@ -1204,11 +1363,20 @@
   }
 
   function stopTts() {
+    if (state.tts.mode === 'mp3' && dom.audioPlayer && state.activeStoryId) {
+      state.audioPositions[String(state.currentChapterId)] = Math.floor(dom.audioPlayer.currentTime || 0);
+      saveReadingProgress();
+    }
     state.tts.active = false;
     state.tts.playing = false;
     state.tts.generation++;
     state.tts.chunks = [];
     state.tts.chunkIndex = 0;
+    if (dom.audioPlayer) {
+      dom.audioPlayer.pause();
+      dom.audioPlayer.removeAttribute('src');
+      dom.audioPlayer.load();
+    }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -1223,6 +1391,11 @@
     state.settings.ttsRate = nextRate;
     saveSettings();
     applySettings();
+    if (state.tts.mode === 'mp3' && dom.audioPlayer) {
+      dom.audioPlayer.playbackRate = nextRate;
+      updateTtsUI();
+      return;
+    }
     if (state.tts.active && state.tts.playing) {
       speakCurrentChunk();
     } else {
@@ -1554,6 +1727,46 @@
       }
     });
     dom.btnTtsPlay.addEventListener('click', toggleTtsPlay);
+    dom.btnTtsBack15.addEventListener('click', () => seekAudioBy(-15));
+    dom.btnTtsFwd15.addEventListener('click', () => seekAudioBy(15));
+    dom.ttsSeek.addEventListener('input', () => {
+      if (state.tts.mode === 'mp3' && dom.audioPlayer) {
+        dom.audioPlayer.currentTime = Number(dom.ttsSeek.value || 0);
+        updateTtsUI();
+      }
+    });
+    if (dom.audioPlayer) {
+      let lastAudioSave = 0;
+      dom.audioPlayer.addEventListener('timeupdate', () => {
+        if (state.tts.mode !== 'mp3' || !state.tts.active) return;
+        updateTtsUI();
+        const now = Date.now();
+        if (now - lastAudioSave > 3000) {
+          lastAudioSave = now;
+          state.audioPositions[String(state.currentChapterId)] = Math.floor(dom.audioPlayer.currentTime || 0);
+          saveReadingProgress();
+        }
+      });
+      dom.audioPlayer.addEventListener('ended', () => {
+        state.audioPositions[String(state.currentChapterId)] = 0;
+        saveReadingProgress();
+        if (state.tts.autoNext) {
+          const curIdx = state.flatChapters.findIndex((c) => c.id === state.currentChapterId);
+          if (curIdx >= 0 && curIdx < state.flatChapters.length - 1) {
+            openChapter(state.flatChapters[curIdx + 1].id, { restoreScroll: false, smoothTop: true, continueTts: true });
+            return;
+          }
+        }
+        state.tts.playing = false;
+        updateTtsUI();
+      });
+    }
+    dom.btnSaveAudioUrl.addEventListener('click', () => {
+      state.settings.audioBaseUrl = (dom.inputAudioBaseUrl.value || '').trim().replace(/\/+$/, '');
+      saveSettings();
+      applySettings();
+      showToast('Đã lưu link nguồn Audio Cloudflare R2');
+    });
     dom.btnTtsRate.addEventListener('click', cycleTtsRate);
     dom.btnTtsAuto.addEventListener('click', toggleTtsAuto);
     dom.btnTtsClose.addEventListener('click', stopTts);
