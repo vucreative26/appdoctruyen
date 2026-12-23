@@ -1,4 +1,4 @@
-const CACHE_NAME = 'story-pwa-v12';
+const CACHE_NAME = 'story-pwa-v14';
 
 const PRECACHE_ASSETS = [
   './',
@@ -68,6 +68,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.toLowerCase().endsWith('.mp3')) return;
 
   // Khi app chủ động kiểm tra cập nhật (.json hoặc .md có query ?t=...)
   if ((url.pathname.endsWith('.json') || url.pathname.endsWith('.md')) && url.searchParams.has('t')) {

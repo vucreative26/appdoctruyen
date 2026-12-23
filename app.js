@@ -60,6 +60,9 @@
       autoNext: true,
       chunks: [],
       chunkIndex: 0,
+      audioBlocks: [],
+      lastSyncedEl: null,
+      autoScrollSuppressUntil: 0,
       voice: null,
       generation: 0
     }
@@ -432,7 +435,8 @@
       dom.btnTtsRate.textContent = `${state.settings.ttsRate}x`;
     }
     if (dom.inputAudioBaseUrl) {
-      dom.inputAudioBaseUrl.value = state.settings.audioBaseUrl || '';
+      dom.inputAudioBaseUrl.value =
+        state.settings.audioBaseUrl || state.library?.audioBaseUrl || '';
     }
   }
 
@@ -1091,6 +1095,62 @@
     dom.chapterContent.querySelectorAll('.tts-active-block').forEach((el) => {
       el.classList.remove('tts-active-block');
     });
+    state.tts.lastSyncedEl = null;
+  }
+
+  function buildAudioBlockTimeline() {
+    const blocks = dom.chapterContent.querySelectorAll('h1, h2, h3, p, blockquote, li');
+    const items = [];
+    let totalWeight = 0;
+
+    blocks.forEach((el) => {
+      if (el.tagName === 'BLOCKQUOTE' && el.querySelector('p')) return;
+      const text = (el.innerText || el.textContent || '').trim();
+      if (!text) return;
+      const isHeading = /^H[1-3]$/.test(el.tagName);
+      // Tính trọng số theo độ dài chữ + khoảng nghỉ giữa các đoạn
+      const weight = text.length + (isHeading ? 24 : 12);
+      items.push({ el, start: totalWeight, end: totalWeight + weight });
+      totalWeight += weight;
+    });
+
+    if (totalWeight > 0) {
+      items.forEach((it) => {
+        it.startRatio = it.start / totalWeight;
+        it.endRatio = it.end / totalWeight;
+      });
+    }
+    state.tts.audioBlocks = items;
+    state.tts.lastSyncedEl = null;
+  }
+
+  function syncTextHighlightToAudioTime(cur, dur, forceScroll = false) {
+    if (!dur || dur <= 0) return;
+    if (!state.tts.audioBlocks.length) {
+      buildAudioBlockTimeline();
+    }
+    const items = state.tts.audioBlocks;
+    if (!items.length) return;
+
+    const ratio = clamp(cur / dur, 0, 0.9999);
+    let matched = items[items.length - 1];
+    for (const it of items) {
+      if (ratio >= it.startRatio && ratio < it.endRatio) {
+        matched = it;
+        break;
+      }
+    }
+
+    if (matched && matched.el !== state.tts.lastSyncedEl) {
+      clearTtsHighlight();
+      if (matched.el.isConnected) {
+        matched.el.classList.add('tts-active-block');
+        state.tts.lastSyncedEl = matched.el;
+        if (forceScroll || Date.now() > state.tts.autoScrollSuppressUntil) {
+          matched.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
   }
 
   function formatAudioTime(sec) {
@@ -1115,9 +1175,12 @@
     if (base) {
       const rel = chapter.file.replace(/^\.\/data\//, '').replace(/^\.\//, '').replace(/\.md$/i, '.mp3');
       const fileName = rel.split('/').pop();
-      const urls = [encodeURI(`${base}/${rel}`)];
-      if (fileName && fileName !== rel) {
+      const urls = [];
+      if (fileName) {
         urls.push(encodeURI(`${base}/${fileName}`));
+      }
+      if (fileName !== rel) {
+        urls.push(encodeURI(`${base}/${rel}`));
       }
       return urls;
     }
@@ -1257,18 +1320,20 @@
       const done = (ok) => {
         if (settled) return;
         settled = true;
+        dom.audioPlayer.removeEventListener('loadedmetadata', onReady);
         dom.audioPlayer.removeEventListener('canplay', onReady);
         dom.audioPlayer.removeEventListener('error', onErr);
         resolve(ok);
       };
       const onReady = () => done(true);
       const onErr = () => done(false);
+      dom.audioPlayer.addEventListener('loadedmetadata', onReady, { once: true });
       dom.audioPlayer.addEventListener('canplay', onReady, { once: true });
       dom.audioPlayer.addEventListener('error', onErr, { once: true });
       dom.audioPlayer.src = url;
       dom.audioPlayer.playbackRate = state.settings.ttsRate || 1.0;
       dom.audioPlayer.load();
-      setTimeout(() => done(false), 6000);
+      setTimeout(() => done(false), 7000);
     });
   }
 
@@ -1290,10 +1355,12 @@
       }
 
       if (tryMp3) {
+        buildAudioBlockTimeline();
         const savedTime = Number(state.audioPositions[String(chapter.id)] || 0);
         if (savedTime > 2 && savedTime < (dom.audioPlayer.duration || 999999) - 3) {
           dom.audioPlayer.currentTime = savedTime;
         }
+        syncTextHighlightToAudioTime(dom.audioPlayer.currentTime || 0, dom.audioPlayer.duration || 0, true);
         try {
           await dom.audioPlayer.play();
           state.tts.playing = true;
@@ -1547,6 +1614,9 @@
       });
     }
     if (state.isRestoringScroll) return;
+    if (state.tts.active && state.tts.mode === 'mp3') {
+      state.tts.autoScrollSuppressUntil = Date.now() + 5000;
+    }
     clearTimeout(scrollSaveTimer);
     scrollSaveTimer = setTimeout(() => {
       saveReadingProgress();
@@ -1739,12 +1809,19 @@
       }
     });
     dom.btnTtsPlay.addEventListener('click', toggleTtsPlay);
-    dom.btnTtsBack15.addEventListener('click', () => seekAudioBy(-15));
-    dom.btnTtsFwd15.addEventListener('click', () => seekAudioBy(15));
+    dom.btnTtsBack15.addEventListener('click', () => {
+      seekAudioBy(-15);
+      syncTextHighlightToAudioTime(dom.audioPlayer.currentTime || 0, dom.audioPlayer.duration || 0, true);
+    });
+    dom.btnTtsFwd15.addEventListener('click', () => {
+      seekAudioBy(15);
+      syncTextHighlightToAudioTime(dom.audioPlayer.currentTime || 0, dom.audioPlayer.duration || 0, true);
+    });
     dom.ttsSeek.addEventListener('input', () => {
       if (state.tts.mode === 'mp3' && dom.audioPlayer) {
         dom.audioPlayer.currentTime = Number(dom.ttsSeek.value || 0);
         updateTtsUI();
+        syncTextHighlightToAudioTime(dom.audioPlayer.currentTime || 0, dom.audioPlayer.duration || 0, true);
       }
     });
     if (dom.audioPlayer) {
@@ -1752,6 +1829,7 @@
       dom.audioPlayer.addEventListener('timeupdate', () => {
         if (state.tts.mode !== 'mp3' || !state.tts.active) return;
         updateTtsUI();
+        syncTextHighlightToAudioTime(dom.audioPlayer.currentTime || 0, dom.audioPlayer.duration || 0, false);
         const now = Date.now();
         if (now - lastAudioSave > 3000) {
           lastAudioSave = now;
