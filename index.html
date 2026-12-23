@@ -187,12 +187,30 @@
     <!-- Thanh điều khiển Nghe Truyện (MP3 & TTS Mini-Player) -->
     <div id="tts-bar" class="tts-bar" hidden aria-label="Trình phát giọng đọc">
       <div class="tts-bar-card">
+        <div class="tts-top-row">
+          <div class="tts-info">
+            <span id="tts-status-text" class="tts-status-text">Đang phát Audio</span>
+            <span id="tts-progress-text" class="tts-progress-text">MP3 • Cloudflare R2</span>
+          </div>
+          <div class="tts-top-actions">
+            <button id="btn-tts-rate" class="tts-pill-btn" type="button" title="Đổi tốc độ đọc">1.0x</button>
+            <button id="btn-tts-auto" class="tts-pill-btn is-active" type="button" title="Tự động chuyển chương tiếp theo">Tự chuyển</button>
+            <button id="btn-tts-close" class="icon-btn tts-close-btn" type="button" aria-label="Tắt trình nghe">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
         <div id="tts-seek-row" class="tts-seek-row" hidden>
           <span id="tts-time-cur" class="tts-time">00:00</span>
           <input id="tts-seek" class="tts-seek" type="range" min="0" max="100" step="1" value="0" aria-label="Tua âm thanh">
           <span id="tts-time-dur" class="tts-time">00:00</span>
         </div>
-        <div class="tts-bar-inner">
+
+        <div class="tts-controls-row">
           <button id="btn-tts-back15" class="tts-skip-btn" type="button" hidden aria-label="Tua lùi 15 giây">-15s</button>
           <button id="btn-tts-play" class="tts-play-btn" type="button" aria-label="Phát hoặc tạm dừng">
             <svg id="tts-icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
@@ -204,20 +222,6 @@
             </svg>
           </button>
           <button id="btn-tts-fwd15" class="tts-skip-btn" type="button" hidden aria-label="Tua tới 15 giây">+15s</button>
-
-          <div class="tts-info">
-            <span id="tts-status-text" class="tts-status-text">Sẵn sàng nghe</span>
-            <span id="tts-progress-text" class="tts-progress-text">Đoạn 0/0</span>
-          </div>
-
-          <button id="btn-tts-rate" class="tts-rate-btn" type="button" title="Đổi tốc độ đọc">1.0x</button>
-          <button id="btn-tts-auto" class="tts-auto-btn is-active" type="button" title="Tự động chuyển chương tiếp theo">Tự chuyển</button>
-          <button id="btn-tts-close" class="icon-btn tts-close-btn" type="button" aria-label="Tắt trình nghe">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
         </div>
       </div>
       <audio id="story-audio-player" preload="auto" playsinline></audio>

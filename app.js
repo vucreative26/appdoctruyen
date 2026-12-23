@@ -703,7 +703,19 @@
       const cover = document.createElement('div');
       cover.className = 'story-cover';
       cover.style.backgroundColor = story.coverColor || '#B45309';
-      cover.textContent = getInitials(story.title);
+      if (story.coverImage) {
+        const img = document.createElement('img');
+        img.src = encodeURI(story.coverImage);
+        img.alt = story.title;
+        img.loading = 'lazy';
+        img.onerror = () => {
+          img.remove();
+          cover.textContent = getInitials(story.title);
+        };
+        cover.appendChild(img);
+      } else {
+        cover.textContent = getInitials(story.title);
+      }
 
       const body = document.createElement('div');
       body.className = 'story-card-body';
@@ -779,7 +791,21 @@
     dom.detailTitle.textContent = storyInfo.title;
     dom.detailAuthor.textContent = `Tác giả: ${storyInfo.author || 'Đang cập nhật'}`;
     dom.detailCover.style.backgroundColor = storyInfo.coverColor || '#B45309';
-    dom.detailCoverText.textContent = getInitials(storyInfo.title);
+    dom.detailCover.innerHTML = '';
+    if (storyInfo.coverImage) {
+      const img = document.createElement('img');
+      img.src = encodeURI(storyInfo.coverImage);
+      img.alt = storyInfo.title;
+      img.onerror = () => {
+        img.remove();
+        dom.detailCoverText.textContent = getInitials(storyInfo.title);
+        dom.detailCover.appendChild(dom.detailCoverText);
+      };
+      dom.detailCover.appendChild(img);
+    } else {
+      dom.detailCoverText.textContent = getInitials(storyInfo.title);
+      dom.detailCover.appendChild(dom.detailCoverText);
+    }
     dom.detailDescription.textContent = storyInfo.description || '';
     dom.detailChapterSearch.value = '';
 
