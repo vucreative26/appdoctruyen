@@ -3,8 +3,9 @@
   "title": "Linh Dị Trần Triều",
   "author": "Sưu tầm",
   "genres": "Truyện chữ",
-  "description": "Bộ truyện Linh Dị Trần Triều gồm 6 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
+  "description": "Bộ truyện Linh Dị Trần Triều gồm 25 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
   "coverColor": "#7C2D12",
+  "coverImage": "./data/Linh Dị Trần Triều/cover.png",
   "totalChapters": 25,
   "volumes": [
     {
