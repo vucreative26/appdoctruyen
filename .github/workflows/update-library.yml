@@ -85,13 +85,18 @@ jobs:
             const sId = slugify(sName);
             const coverColor = existing?.coverColor || palette[cIdx % palette.length];
             cIdx++;
+            const coverFile = entries.find(e => e.isFile() && /^cover\.(jpg|jpeg|png|webp)$/i.test(e.name));
+            const coverImage = coverFile ? `./data/${sName}/${coverFile.name}` : (existing?.coverImage || "");
+            const autoDesc = `Bộ truyện ${sName} gồm ${chapId} chương định dạng Markdown, hỗ trợ đọc offline 100%.`;
+            const isOldAuto = existing?.description && /^Bộ truyện .+ gồm \d+ chương định dạng Markdown/.test(existing.description);
             const meta = {
               id: sId,
               title: existing?.title || sName,
               author: existing?.author || "Sưu tầm",
               genres: existing?.genres || ["Truyện chữ"],
-              description: existing?.description || `Bộ truyện ${sName} gồm ${chapId} chương định dạng Markdown, hỗ trợ đọc offline 100%.`,
+              description: (existing?.description && !isOldAuto) ? existing.description : autoDesc,
               coverColor,
+              coverImage,
               totalChapters: chapId,
               volumes
             };
@@ -103,14 +108,21 @@ jobs:
               genres: meta.genres,
               description: meta.description,
               coverColor,
+              coverImage,
               totalChapters: chapId,
               totalVolumes: volumes.length,
               metaFile: `./data/${sName}/meta.json`
             });
           }
 
-          fs.writeFileSync(path.join(dataDir, "library.json"), JSON.stringify({
+          let existingAudioBase = "";
+          const libOutPath = path.join(dataDir, "library.json");
+          if (fs.existsSync(libOutPath)) {
+            try { existingAudioBase = JSON.parse(fs.readFileSync(libOutPath, "utf8")).audioBaseUrl || ""; } catch {}
+          }
+          fs.writeFileSync(libOutPath, JSON.stringify({
             libraryTitle: "Tủ Truyện Offline",
+            audioBaseUrl: existingAudioBase,
             updatedAt: new Date().toISOString().slice(0, 10),
             stories
           }, null, 2), "utf8");
