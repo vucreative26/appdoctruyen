@@ -1,4 +1,4 @@
-const CACHE_NAME = 'story-pwa-v10';
+const CACHE_NAME = 'story-pwa-v12';
 
 const PRECACHE_ASSETS = [
   './',

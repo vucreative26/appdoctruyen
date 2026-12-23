@@ -1101,8 +1101,8 @@
     return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
 
-  function resolveChapterAudioUrl(chapter) {
-    if (!chapter || !chapter.file) return '';
+  function resolveChapterAudioUrls(chapter) {
+    if (!chapter || !chapter.file) return [];
     const base = (
       state.settings.audioBaseUrl ||
       state.metas[state.activeStoryId]?.audioBaseUrl ||
@@ -1114,9 +1114,14 @@
 
     if (base) {
       const rel = chapter.file.replace(/^\.\/data\//, '').replace(/^\.\//, '').replace(/\.md$/i, '.mp3');
-      return encodeURI(`${base}/${rel}`);
+      const fileName = rel.split('/').pop();
+      const urls = [encodeURI(`${base}/${rel}`)];
+      if (fileName && fileName !== rel) {
+        urls.push(encodeURI(`${base}/${fileName}`));
+      }
+      return urls;
     }
-    return encodeURI(chapter.file.replace(/\.md$/i, '.mp3'));
+    return [encodeURI(chapter.file.replace(/\.md$/i, '.mp3'))];
   }
 
   function updateMediaSessionMetadata(chapter) {
@@ -1246,36 +1251,43 @@
     window.speechSynthesis.speak(utterance);
   }
 
+  function probeAudioUrl(url) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        dom.audioPlayer.removeEventListener('canplay', onReady);
+        dom.audioPlayer.removeEventListener('error', onErr);
+        resolve(ok);
+      };
+      const onReady = () => done(true);
+      const onErr = () => done(false);
+      dom.audioPlayer.addEventListener('canplay', onReady, { once: true });
+      dom.audioPlayer.addEventListener('error', onErr, { once: true });
+      dom.audioPlayer.src = url;
+      dom.audioPlayer.playbackRate = state.settings.ttsRate || 1.0;
+      dom.audioPlayer.load();
+      setTimeout(() => done(false), 6000);
+    });
+  }
+
   async function startTts() {
     const chapter = state.flatChapters.find((c) => c.id === state.currentChapterId);
-    const mp3Url = resolveChapterAudioUrl(chapter);
+    const mp3Urls = resolveChapterAudioUrls(chapter);
 
-    if (mp3Url && dom.audioPlayer) {
-      // Thử kiểm tra & phát file MP3 từ Cloudflare R2 (hoặc cạnh file .md)
+    if (mp3Urls.length > 0 && dom.audioPlayer) {
       state.tts.active = true;
       state.tts.mode = 'mp3';
       state.tts.playing = false;
       updateTtsUI();
       dom.ttsStatusText.textContent = 'Đang kiểm tra file MP3...';
 
-      const tryMp3 = await new Promise((resolve) => {
-        let settled = false;
-        const done = (ok) => {
-          if (settled) return;
-          settled = true;
-          dom.audioPlayer.removeEventListener('canplay', onReady);
-          dom.audioPlayer.removeEventListener('error', onErr);
-          resolve(ok);
-        };
-        const onReady = () => done(true);
-        const onErr = () => done(false);
-        dom.audioPlayer.addEventListener('canplay', onReady, { once: true });
-        dom.audioPlayer.addEventListener('error', onErr, { once: true });
-        dom.audioPlayer.src = mp3Url;
-        dom.audioPlayer.playbackRate = state.settings.ttsRate || 1.0;
-        dom.audioPlayer.load();
-        setTimeout(() => done(false), 6000);
-      });
+      let tryMp3 = false;
+      for (const candidateUrl of mp3Urls) {
+        tryMp3 = await probeAudioUrl(candidateUrl);
+        if (tryMp3) break;
+      }
 
       if (tryMp3) {
         const savedTime = Number(state.audioPositions[String(chapter.id)] || 0);
