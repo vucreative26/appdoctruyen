@@ -805,7 +805,7 @@ body.chrome-hidden .bottom-bar {
 .bottom-bar-inner {
   height: var(--bottom-bar-height);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   max-width: 740px;
   margin: 0 auto;
 }
@@ -820,6 +820,105 @@ body.chrome-hidden .bottom-bar {
   font-weight: 500;
   color: var(--text-color);
   min-height: 44px;
+}
+
+.nav-btn.is-active {
+  color: var(--accent-color);
+}
+
+/* ==========================================================================
+   TTS Audio Mini-Player & Active Paragraph Highlight
+   ========================================================================== */
+.tts-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--bottom-bar-height) + var(--sab) + 8px);
+  z-index: 32;
+  padding: 0 max(12px, var(--sar)) 0 max(12px, var(--sal));
+  pointer-events: none;
+  transition: bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.chrome-hidden .tts-bar {
+  bottom: calc(var(--sab) + 12px);
+}
+
+.tts-bar-inner {
+  pointer-events: auto;
+  max-width: 680px;
+  margin: 0 auto;
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.tts-play-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 50%;
+  background-color: var(--accent-color);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tts-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tts-status-text {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tts-progress-text {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.tts-rate-btn,
+.tts-auto-btn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.tts-auto-btn.is-active {
+  background-color: var(--accent-bg);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.tts-close-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+}
+
+.chapter-content .tts-active-block {
+  background-color: var(--accent-bg);
+  border-radius: 6px;
+  box-shadow: -6px 0 0 var(--accent-bg), 6px 0 0 var(--accent-bg);
+  transition: background-color 0.2s ease;
 }
 
 .nav-btn:active:not(:disabled) {

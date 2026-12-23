@@ -184,6 +184,35 @@
       </div>
     </main>
 
+    <!-- Thanh điều khiển Nghe Truyện (TTS Mini-Player) -->
+    <div id="tts-bar" class="tts-bar" hidden aria-label="Trình phát giọng đọc">
+      <div class="tts-bar-inner">
+        <button id="btn-tts-play" class="tts-play-btn" type="button" aria-label="Phát hoặc tạm dừng">
+          <svg id="tts-icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <svg id="tts-icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" hidden aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+        </button>
+
+        <div class="tts-info">
+          <span id="tts-status-text" class="tts-status-text">Sẵn sàng nghe</span>
+          <span id="tts-progress-text" class="tts-progress-text">Đoạn 0/0</span>
+        </div>
+
+        <button id="btn-tts-rate" class="tts-rate-btn" type="button" title="Đổi tốc độ đọc">1.0x</button>
+        <button id="btn-tts-auto" class="tts-auto-btn is-active" type="button" title="Tự động chuyển chương tiếp theo">Tự chuyển</button>
+        <button id="btn-tts-close" class="icon-btn tts-close-btn" type="button" aria-label="Tắt trình nghe">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
     <nav id="bottom-bar" class="bottom-bar" aria-label="Điều hướng đọc truyện">
       <div class="bottom-bar-inner">
         <button id="btn-prev" class="nav-btn" type="button" aria-label="Chương trước">
@@ -200,6 +229,14 @@
             <line x1="3" y1="18" x2="15" y2="18"></line>
           </svg>
           <span>Mục lục</span>
+        </button>
+
+        <button id="btn-tts" class="nav-btn" type="button" aria-label="Nghe đọc truyện">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+          </svg>
+          <span>Nghe</span>
         </button>
 
         <button id="btn-settings" class="nav-btn" type="button" aria-label="Cài đặt giao diện">
