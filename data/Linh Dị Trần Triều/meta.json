@@ -3,10 +3,10 @@
   "title": "Linh Dị Trần Triều",
   "author": "Sưu tầm",
   "genres": "Truyện chữ",
-  "description": "Bộ truyện Linh Dị Trần Triều gồm 25 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
+  "description": "Bộ truyện Linh Dị Trần Triều gồm 30 chương định dạng Markdown, hỗ trợ đọc offline 100%.",
   "coverColor": "#7C2D12",
   "coverImage": "./data/Linh Dị Trần Triều/cover.png",
-  "totalChapters": 25,
+  "totalChapters": 30,
   "volumes": [
     {
       "id": 1,
@@ -136,6 +136,31 @@
           "id": 25,
           "title": "ÂM THẦN THÍCH TÂM — TẬP 25: CÂY ĐA TRĂM TUỔI ĐÌNH LÀNG & MỘC TINH LỆ QUỶ",
           "file": "./data/Linh Dị Trần Triều/Tap_025_Cay_Da_Tram_Tuoi_Dinh_Lang.md"
+        },
+        {
+          "id": 26,
+          "title": "TẬP 26: HÒN ĐẢO GÀNH ĐÁ & MẮT TRẬN THỨ SÁU (PHẦN 1/5)",
+          "file": "./data/Linh Dị Trần Triều/Tap_026_Hon_Dao_Ganh_Da_Phan_1.md"
+        },
+        {
+          "id": 27,
+          "title": "TẬP 27: PHÁ TẾ ĐÀN CÁ VOI & ĐÊM HUYẾT CHIẾN CHÙA THIÊN QUANG (PHẦN 2/5)",
+          "file": "./data/Linh Dị Trần Triều/Tap_027_Pha_Te_Dan_Ca_Voi_Va_Chua_Thien_Quang_Phan_2.md"
+        },
+        {
+          "id": 28,
+          "title": "TẬP 28: ĐÁY SÔNG BẾN ĐÁ & NỬA LỆNH BÀI SẮT TIỀN KIẾP (PHẦN 3/5)",
+          "file": "./data/Linh Dị Trần Triều/Tap_028_Day_Song_Ben_Da_Va_Nua_Lenh_Bai_Sat_Phan_3.md"
+        },
+        {
+          "id": 29,
+          "title": "TẬP 29: NGÃ BA SÔNG ÂM & ĐÊM TRĂM QUỶ DẠ HÀNH (PHẦN 4/5)",
+          "file": "./data/Linh Dị Trần Triều/Tap_029_Nga_Ba_Song_Am_Va_Dem_Tram_Quy_Da_Hanh_Phan_4.md"
+        },
+        {
+          "id": 30,
+          "title": "TẬP 30: CHẤP PHÁP ÂM LỆNH & KHÉP LẠI HỘI THẤT TINH (PHẦN 5/5 — CHUNG KẾT ĐẠI CHIẾN)",
+          "file": "./data/Linh Dị Trần Triều/Tap_030_Chap_Phap_Am_Lenh_Va_Khep_Lai_Hoi_That_Tinh_Phan_5.md"
         }
       ]
     }
